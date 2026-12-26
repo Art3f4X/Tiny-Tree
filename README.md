@@ -14,14 +14,15 @@ The stick also has eight small games for kids from 6 to 16.
 <a href="https://github.com/Art3f4X/Tiny-Tree/raw/main/Phone/TinyTree.apk"><img src="docs/install.png" width="420" alt="Install Tiny Tree on Android"></a>
 
 - **Android 8 or newer:** tap the button on your phone, open the download, tap *Install*. The first time, Android asks if your browser may install apps: allow it.
-- **iPhone, iPad, computer:** download [`Phone/TinyTree.html`](Phone/TinyTree.html) and open it in a browser.
+- **iPhone, iPad, computer:** [play it right away in your browser](https://art3f4x.github.io/Tiny-Tree/Phone/TinyTree.html).
 - Dutch or English: *Options > Language*. The guide is inside the game.
 
 ## 🕹️ M5StickC Plus
 
-- **Easy way:** put [`firmware/TinyTreeStick.bin`](firmware/TinyTreeStick.bin) on the stick at address `0x0`, with any ESP32 flash tool.
-  `esptool --chip esp32 write-flash 0x0 TinyTreeStick.bin`
-  This starts with an empty stick: trees that were saved on it are gone.
+<a href="https://art3f4x.github.io/Tiny-Tree/"><img src="docs/install-stick.png" width="420" alt="Install Tiny Tree on the stick"></a>
+
+- **Easy way:** connect the stick to a computer with the USB cable, tap the button, and use the installer page (Chrome, Edge or Firefox). Leave "Erase device" off to keep your saved trees.
+- **By hand:** `esptool --chip esp32 write-flash 0x0 firmware/TinyTreeStick.bin`. Trees that were saved on the stick are gone then.
 - **From the code:** open `TinyTreeStick/TinyTreeStick.ino` in Arduino, board *M5StickCPlus*. This keeps your saved trees.
 
 | Game | What you do | Uses |

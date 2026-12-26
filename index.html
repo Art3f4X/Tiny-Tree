@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Tree: install</title>
+<link rel="icon" href="Phone/android/res/drawable/icon_art.png">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+:root{--ink:#eaf7e2;--soft:#b5cfaa;--lime:#96ff78;--box:#14301a}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1a0f;color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+.cover{width:100%;height:auto;border-radius:14px;display:block}
+.lang{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
+.lang button{background:none;color:var(--soft);border:2px solid #33593a;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.lang button[aria-pressed=true]{color:#0b1a0f;background:var(--lime);border-color:var(--lime)}
+section{background:var(--box);border-radius:14px;padding:20px;margin:16px 0}
+h1{position:absolute;left:-9999px}
+h2{margin:0 0 12px;line-height:1.2}
+.go{display:block;width:100%;background:var(--lime);color:#0b1a0f;border:0;border-radius:12px;padding:16px;font:700 22px/1.2 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.go.two{background:none;color:var(--lime);border:2px solid var(--lime);margin-top:12px}
+.go:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ol,ul{padding-left:24px;margin:14px 0 0}
+li{margin:6px 0}
+.no{color:#ffc27a;margin:0}
+a{color:var(--lime)}
+html[lang=en] .nl,html[lang=nl] .en{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="lang"><button type="button" data-l="nl">Nederlands</button><button type="button" data-l="en">English</button></div>
+<h1>Tiny Tree</h1>
+<img class="cover" src="Title.jpg" width="1557" height="984" alt="Tiny Tree">
+
+<section>
+<h2><span class="nl">Telefoon</span><span class="en">Phone</span></h2>
+<a class="go" href="Phone/TinyTree.apk" download><span class="nl">Installeer op Android</span><span class="en">Install on Android</span></a>
+<a class="go two" href="Phone/TinyTree.html"><span class="nl">Speel nu (iPhone, iPad, computer)</span><span class="en">Play now (iPhone, iPad, computer)</span></a>
+<ul>
+<li class="nl">Android: open de download en tik op Installeren. Vraagt je telefoon of dat mag? Kies toestaan.</li>
+<li class="en">Android: open the download and tap Install. Does your phone ask if that is allowed? Choose allow.</li>
+</ul>
+</section>
+
+<section>
+<h2>M5StickC Plus</h2>
+<esp-web-install-button manifest="firmware/manifest.json">
+<button slot="activate" class="go"><span class="nl">Zet het op de stick</span><span class="en">Install on the stick</span></button>
+<p slot="unsupported" class="no"><span class="nl">Dit werkt alleen op een computer, met Chrome, Edge of Firefox.</span><span class="en">This only works on a computer, with Chrome, Edge or Firefox.</span></p>
+<p slot="not-allowed" class="no"><span class="nl">Open deze pagina via https.</span><span class="en">Open this page over https.</span></p>
+</esp-web-install-button>
+<ol class="nl">
+<li>Sluit de stick met de USB-kabel aan op je computer.</li>
+<li>Klik op de knop en kies de stick in de lijst (USB Serial of COM).</li>
+<li>Klik op Install Tiny Tree. Het duurt een paar minuten.</li>
+<li>Stond Tiny Tree er al op? <b>Vink "Erase device" niet aan</b>, dan blijven je bomen staan.</li>
+</ol>
+<ol class="en">
+<li>Connect the stick to your computer with the USB cable.</li>
+<li>Click the button and pick the stick in the list (USB Serial or COM).</li>
+<li>Click Install Tiny Tree. It takes a few minutes.</li>
+<li>Was Tiny Tree on it already? <b>Leave "Erase device" off</b>, then your trees stay.</li>
+</ol>
+<ul>
+<li class="nl">Staat de stick niet in de lijst? Installeer de <a href="https://docs.m5stack.com/en/download">USB-driver van M5Stack</a>.</li>
+<li class="en">Stick not in the list? Install the <a href="https://docs.m5stack.com/en/download">USB driver from M5Stack</a>.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="nl">Hoe speel je?</span><span class="en">How to play</span></h2>
+<a class="nl" href="https://github.com/Art3f4X/Tiny-Tree/blob/main/docs/HANDLEIDING.md">Handleiding met plaatjes</a>
+<a class="en" href="https://github.com/Art3f4X/Tiny-Tree/blob/main/docs/MANUAL.md">Manual with pictures</a>
+</section>
+</main>
+<script>
+const set=l=>{document.documentElement.lang=l;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l))};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>set(b.dataset.l));
+set((navigator.language||'').startsWith('nl')?'nl':'en');
+</script>
+</body>
+</html>
