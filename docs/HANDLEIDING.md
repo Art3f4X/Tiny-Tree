@@ -15,7 +15,7 @@
 
 # 🌳 De boom
 
-![Startscherm](img/nl/title.png) ![De boom](img/nl/play.png) ![Een tak kiezen](img/nl/aim.png)
+![Startscherm](handleiding/title.png) ![De boom](handleiding/play.png) ![Een tak kiezen](handleiding/aim.png)
 
 **Je doel:** 15 takken, 5 hout, 10 blad en 1 jaar oud. Dan heb je een bonsai!
 
@@ -29,7 +29,7 @@
 
 ## De jury
 
-![Klaar!](img/nl/end.png)
+![Klaar!](handleiding/end.png)
 
 De helft van de punten is voor goed zorgen. De andere helft is voor de vorm:
 
@@ -41,7 +41,7 @@ In het pauzemenu zie je wat de jury nu vindt. 50 punten = brons, 65 = zilver, 80
 
 ## Nieuwe bomen
 
-![Op slot](img/nl/lock.png)
+![Op slot](handleiding/lock.png)
 
 | Maak een bonsai van de... | en je krijgt de... |
 |---|---|
@@ -54,7 +54,7 @@ Op *Makkelijk* telt het ook.
 
 ## De plank en de doelen
 
-![De plank](img/nl/shelf.png) ![Doelen](img/nl/goals.png)
+![De plank](handleiding/shelf.png) ![Doelen](handleiding/goals.png)
 
 - Elke boom die klaar is, komt op je plank. Er passen er 12 op.
 - Druk op M5 bij een boom om hem te laten vechten, een andere naam te geven of weg te halen.
@@ -67,7 +67,7 @@ Op *Makkelijk* telt het ook.
 Startscherm > **Spelletjes**. Met B kies je, met M5 begin je. **B lang indrukken** = stoppen.
 
 ## Knikker (vanaf 6 jaar)
-![Knikker](img/nl/marble.png)
+![Knikker](handleiding/marble.png)
 
 - Hou de stick plat, zoals een dienblad.
 - Kantel hem. Rol de knikker naar de gele ster.
@@ -75,7 +75,7 @@ Startscherm > **Spelletjes**. Met B kies je, met M5 begin je. **B lang indrukken
 - Elke ster geeft 15 seconden extra. Hoeveel haal jij er?
 
 ## Ruimte (vanaf 7 jaar)
-![Ruimte](img/nl/space.png)
+![Ruimte](handleiding/space.png)
 
 - Kantel naar links en rechts om te vliegen. Schieten gaat vanzelf.
 - **M5** = grote bom. Alles kapot!
@@ -83,21 +83,21 @@ Startscherm > **Spelletjes**. Met B kies je, met M5 begin je. **B lang indrukken
 - Groene ufo's zijn 3 punten. Je hebt 3 levens.
 
 ## Doe mij na (vanaf 6 jaar)
-![Doe mij na](img/nl/copy.png)
+![Doe mij na](handleiding/copy.png)
 
 - Kijk en luister goed. Doe daarna alles na.
 - Eerst alleen **M5** en **B**. Daarna ook **links** en **rechts** kantelen. Daarna ook **schudden**.
 - Hou de stick na het kantelen weer even recht.
 
 ## Ballon (vanaf 6 jaar)
-![Ballon](img/nl/balloon.png)
+![Ballon](handleiding/balloon.png)
 
 - Blaas tegen de stick! De ballon gaat omhoog. Stop met blazen: hij zakt.
 - Vlieg tussen de planten door. Je hebt 3 levens.
 - Moet het stil zijn? Druk op **M5** in plaats van blazen.
 
 ## Snelle hand (vanaf 6 jaar, 2 spelers)
-![Snelle hand](img/nl/fast.png)
+![Snelle hand](handleiding/fast.png)
 
 - Hou samen één stick vast. De een neemt **M5**, de ander **B**.
 - Wacht... Wordt het scherm groen? Druk!
@@ -105,7 +105,7 @@ Startscherm > **Spelletjes**. Met B kies je, met M5 begin je. **B lang indrukken
 - Wie het eerst 3 punten heeft, wint.
 
 ## Zoemdraad (vanaf 8 jaar, zelf bouwen)
-![Zoemdraad](img/nl/wire.png)
+![Zoemdraad](handleiding/wire.png)
 
 Een zenuwspiraal die je zelf maakt!
 
@@ -120,7 +120,7 @@ Een zenuwspiraal die je zelf maakt!
 - Aan het eind? Druk op **M5**.
 
 ## Fruitpiano (vanaf 6 jaar)
-![Fruitpiano](img/nl/fruit.png)
+![Fruitpiano](handleiding/fruit.png)
 
 **Je hebt nodig:** 2 draadjes met een pinnetje, en fruit. Een banaan werkt heel goed.
 
@@ -133,7 +133,7 @@ Een zenuwspiraal die je zelf maakt!
 - Ook leuk met een appel, een plant of een lepel. Eet het fruit daarna niet meer op.
 
 ## Verstoppertje (vanaf 6 jaar, 2 sticks)
-![Verstoppertje](img/nl/hide.png)
+![Verstoppertje](handleiding/hide.png)
 
 - Stick 1 kiest *Ik verstop deze*. Leg hem ergens neer.
 - Stick 2 kiest *Ik ben de zoeker*. Hoe sneller hij piept, hoe dichterbij.

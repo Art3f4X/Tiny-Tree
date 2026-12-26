@@ -17,7 +17,7 @@ The stick starts in Dutch. For English: start screen > *Opties* > *Taal*.
 
 # 🌳 The tree
 
-![Start screen](img/en/title.png) ![The tree](img/en/play.png) ![Aiming a branch](img/en/aim.png)
+![Start screen](manual/title.png) ![The tree](manual/play.png) ![Aiming a branch](manual/aim.png)
 
 **Your goal:** 15 branches, 5 wood, 10 leaves and 1 year old. Then you have a bonsai!
 
@@ -31,7 +31,7 @@ The stick starts in Dutch. For English: start screen > *Opties* > *Taal*.
 
 ## The judge
 
-![Done!](img/en/end.png)
+![Done!](manual/end.png)
 
 Half the points are for good care. The other half is for shape:
 
@@ -43,7 +43,7 @@ The pause menu shows what the judge thinks now. 50 points = bronze, 65 = silver,
 
 ## New trees
 
-![Locked](img/en/lock.png)
+![Locked](manual/lock.png)
 
 | Make a bonsai of the... | and you get the... |
 |---|---|
@@ -56,7 +56,7 @@ The pause menu shows what the judge thinks now. 50 points = bronze, 65 = silver,
 
 ## The shelf and the goals
 
-![The shelf](img/en/shelf.png) ![Goals](img/en/goals.png)
+![The shelf](manual/shelf.png) ![Goals](manual/goals.png)
 
 - Every finished tree goes on your shelf. There is room for 12.
 - Press M5 on a tree to let it battle, change its name or remove it.
@@ -69,7 +69,7 @@ The pause menu shows what the judge thinks now. 50 points = bronze, 65 = silver,
 Start screen > **Games**. B picks, M5 starts. **Hold B** = stop.
 
 ## Marble (from age 6)
-![Marble](img/en/marble.png)
+![Marble](manual/marble.png)
 
 - Hold the stick flat, like a tray.
 - Tilt it. Roll the marble to the yellow star.
@@ -77,7 +77,7 @@ Start screen > **Games**. B picks, M5 starts. **Hold B** = stop.
 - Every star gives 15 extra seconds. How many can you get?
 
 ## Space (from age 7)
-![Space](img/en/space.png)
+![Space](manual/space.png)
 
 - Tilt left and right to fly. It shoots by itself.
 - **M5** = big bomb. Everything explodes!
@@ -85,21 +85,21 @@ Start screen > **Games**. B picks, M5 starts. **Hold B** = stop.
 - Green ufos are 3 points. You have 3 lives.
 
 ## Copycat (from age 6)
-![Copycat](img/en/copy.png)
+![Copycat](manual/copy.png)
 
 - Watch and listen. Then do it all again.
 - First only **M5** and **B**. Then also tilting **left** and **right**. Then also **shaking**.
 - Hold the stick straight again after each tilt.
 
 ## Balloon (from age 6)
-![Balloon](img/en/balloon.png)
+![Balloon](manual/balloon.png)
 
 - Blow on the stick! The balloon goes up. Stop and it sinks.
 - Fly between the plants. You have 3 lives.
 - Need to be quiet? Press **M5** instead of blowing.
 
 ## Fast finger (from age 6, 2 players)
-![Fast finger](img/en/fast.png)
+![Fast finger](manual/fast.png)
 
 - Hold one stick together. One takes **M5**, the other **B**.
 - Wait... Does the screen turn green? Press!
@@ -107,7 +107,7 @@ Start screen > **Games**. B picks, M5 starts. **Hold B** = stop.
 - First to 3 points wins.
 
 ## Buzz wire (from age 8, build it yourself)
-![Buzz wire](img/en/wire.png)
+![Buzz wire](manual/wire.png)
 
 **You need:** 2 wires with a pin, a piece of bare metal wire, tape.
 
@@ -120,7 +120,7 @@ Start screen > **Games**. B picks, M5 starts. **Hold B** = stop.
 - At the end? Press **M5**.
 
 ## Fruit piano (from age 6)
-![Fruit piano](img/en/fruit.png)
+![Fruit piano](manual/fruit.png)
 
 **You need:** 2 wires with a pin, and fruit. A banana works very well.
 
@@ -133,7 +133,7 @@ Start screen > **Games**. B picks, M5 starts. **Hold B** = stop.
 - Also fun with an apple, a plant or a spoon. Don't eat the fruit afterwards.
 
 ## Hide and seek (from age 6, 2 sticks)
-![Hide and seek](img/en/hide.png)
+![Hide and seek](manual/hide.png)
 
 - Stick 1 picks *I hide this one*. Put it somewhere.
 - Stick 2 picks *I am the seeker*. The faster it beeps, the closer you are.

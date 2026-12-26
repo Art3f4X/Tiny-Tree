@@ -7,7 +7,7 @@ The stick also has eight small games for kids from 6 to 16.
 
 **[🇳🇱 Handleiding](docs/HANDLEIDING.md)** · **[🇬🇧 Manual](docs/MANUAL.md)**
 
-![Tree](docs/img/en/play.png) ![Marble](docs/img/en/marble.png) ![Space](docs/img/en/space.png) ![Balloon](docs/img/en/balloon.png)
+![Tree](docs/manual/play.png) ![Marble](docs/manual/marble.png) ![Space](docs/manual/space.png) ![Balloon](docs/manual/balloon.png)
 
 ## 📱 Phone
 
