@@ -11,7 +11,9 @@ The stick also has eight small games for kids from 6 to 16.
 
 ## 📱 Phone
 
-- **Android:** download [`Phone/TinyTree.apk`](Phone/TinyTree.apk), open it and allow the install. Android 8 or newer.
+<a href="https://github.com/Art3f4X/Tiny-Tree/raw/main/Phone/TinyTree.apk"><img src="docs/install.png" width="420" alt="Install Tiny Tree on Android"></a>
+
+- **Android 8 or newer:** tap the button on your phone, open the download, tap *Install*. The first time, Android asks if your browser may install apps: allow it.
 - **iPhone, iPad, computer:** download [`Phone/TinyTree.html`](Phone/TinyTree.html) and open it in a browser.
 - Dutch or English: *Options > Language*. The guide is inside the game.
 
