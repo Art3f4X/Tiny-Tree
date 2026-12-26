@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Tiny Tree</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#101c10;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+body{display:flex;flex-direction:column;align-items:center;padding:0}
+#cam{position:fixed;top:0;width:0;height:env(safe-area-inset-top)}
+#glass{line-height:0;flex:none}
+#c{image-rendering:pixelated;display:block}
+#led{position:fixed;top:14px;right:32px;width:6px;height:6px;border-radius:3px;display:none}#led.on{display:block;background:#ff2a1a;box-shadow:0 0 8px 3px #ff2a1a}
+</style></head><body>
+<div id="glass"><canvas id="c" aria-label="Tiny Tree"></canvas></div><i id="cam"></i><i id="led"></i>
+<script>
+const SP = [{"name":"Zelkova","good":"The easy one","bad":"No special powers","photo":1,"thirst":1,"growth":1,"cost":1,"heat":1,"frost":1,"pests":1,"tough":1,"hunger":1,"girth":1,"lift":0.15,"spread":1,"autumn":0.3,"spring":[118,168,62],"summer":[84,140,52],"fallA":[214,128,56],"fallB":[222,182,70],"bark":[128,98,74],"leaf":0,"blossom":false,"white":false,"warm":0,"cold":45,"warmth":120,"dry":15},{"name":"Acer","good":"Fiery, more sugar","bad":"Thirsty, hates heat","photo":1.15,"thirst":1.2,"growth":1,"cost":1,"heat":1.4,"frost":1,"pests":1,"tough":1,"hunger":1,"girth":0.9,"lift":0.1,"spread":1.15,"autumn":1.3,"spring":[206,70,62],"summer":[110,150,58],"fallA":[226,58,34],"fallB":[240,132,44],"bark":[118,100,82],"leaf":1,"blossom":false,"white":false,"warm":0,"cold":100,"warmth":90,"dry":18},{"name":"Oak","good":"Tough as nails","bad":"Slow and hungry","photo":1,"thirst":1,"growth":0.75,"cost":1.15,"heat":0.8,"frost":0.7,"pests":1,"tough":0.65,"hunger":1.5,"girth":1.3,"lift":0.08,"spread":1.2,"autumn":1.1,"spring":[136,166,56],"summer":[76,126,46],"fallA":[170,100,44],"fallB":[200,142,58],"bark":[96,80,64],"leaf":0,"blossom":false,"white":false,"warm":0,"cold":0,"warmth":150,"dry":40},{"name":"Pine","good":"Drinks little","bad":"Very slow","photo":0.8,"thirst":0.7,"growth":0.7,"cost":1.1,"heat":0.6,"frost":0.2,"pests":0.6,"tough":1,"hunger":1,"girth":1.2,"lift":-0.02,"spread":1.3,"autumn":0,"spring":[84,142,72],"summer":[58,116,64],"fallA":[58,116,64],"fallB":[58,116,64],"bark":[146,92,62],"leaf":2,"blossom":false,"white":false,"warm":0,"cold":30,"warmth":150,"dry":15},{"name":"Birch","good":"Fast, cheap branches","bad":"Shows its thirst","photo":1,"thirst":1.05,"growth":1.4,"cost":0.8,"heat":1,"frost":0.6,"pests":1,"tough":1,"hunger":1,"girth":0.95,"lift":0.3,"spread":0.85,"autumn":1.2,"spring":[150,190,70],"summer":[108,162,58],"fallA":[232,170,46],"fallB":[246,206,76],"bark":[232,230,220],"leaf":0,"blossom":false,"white":true,"warm":0,"cold":21,"warmth":90,"dry":15},{"name":"Cherry","good":"Pink in spring","bad":"Aphids love it","photo":1,"thirst":1,"growth":1,"cost":0.7,"heat":1,"frost":1.4,"pests":2,"tough":1,"hunger":1,"girth":1,"lift":0.12,"spread":1,"autumn":0.75,"spring":[132,158,62],"summer":[78,132,50],"fallA":[224,96,44],"fallB":[236,158,58],"bark":[112,76,72],"leaf":0,"blossom":true,"white":false,"warm":14,"cold":90,"warmth":80,"dry":18}];
+const FONT = [[0,0,0,0,0,0,0,0],[1,1,1,1,1,0,1,0],[5,5,0,0,0,0,0,0],[10,10,31,10,31,10,10,0],[4,30,5,14,20,15,4,0],[19,11,8,4,2,26,25,0],[6,9,5,2,21,9,22,0],[2,2,1,0,0,0,0,0],[4,2,1,1,1,2,4,0],[1,2,4,4,4,2,1,0],[0,21,14,31,14,21,0,0],[0,4,4,31,4,4,0,0],[0,0,0,0,3,2,1,0],[0,0,0,31,0,0,0,0],[0,0,0,0,0,3,3,0],[16,16,8,4,2,1,1,0],[14,17,25,21,19,17,14,0],[2,3,2,2,2,2,7,0],[14,17,16,8,4,2,31,0],[15,16,16,14,16,16,15,0],[8,12,10,9,31,8,8,0],[31,1,15,16,16,17,14,0],[14,1,1,15,17,17,14,0],[31,16,8,4,2,2,2,0],[14,17,17,14,17,17,14,0],[14,17,17,30,16,16,14,0],[0,1,1,0,1,1,0,0],[0,2,2,0,2,2,1,0],[8,4,2,1,2,4,8,0],[0,0,31,0,31,0,0,0],[1,2,4,8,4,2,1,0],[14,17,16,8,4,0,4,0],[14,17,29,21,29,1,14,0],[14,17,17,31,17,17,17,0],[15,17,17,15,17,17,15,0],[14,17,1,1,1,17,14,0],[15,17,17,17,17,17,15,0],[31,1,1,15,1,1,31,0],[31,1,1,15,1,1,1,0],[14,17,1,29,17,17,30,0],[17,17,17,31,17,17,17,0],[7,2,2,2,2,2,7,0],[28,8,8,8,8,9,6,0],[17,9,5,3,5,9,17,0],[1,1,1,1,1,1,31,0],[17,27,21,21,17,17,17,0],[17,17,19,21,25,17,17,0],[14,17,17,17,17,17,14,0],[15,17,17,15,1,1,1,0],[14,17,17,17,21,9,22,0],[15,17,17,15,5,9,17,0],[30,1,1,14,16,16,15,0],[31,4,4,4,4,4,4,0],[17,17,17,17,17,17,14,0],[17,17,17,17,17,10,4,0],[17,17,17,21,21,21,10,0],[17,17,10,4,10,17,17,0],[17,17,10,4,4,4,4,0],[31,16,8,4,2,1,31,0],[7,1,1,1,1,1,7,0],[1,1,2,4,8,16,16,0],[7,4,4,4,4,4,7,0],[4,10,17,0,0,0,0,0],[0,0,0,0,0,0,31,0],[1,2,0,0,0,0,0,0],[0,0,14,16,30,17,30,0],[1,1,15,17,17,17,15,0],[0,0,30,1,1,1,30,0],[16,16,30,17,17,17,30,0],[0,0,14,17,31,1,14,0],[12,2,15,2,2,2,2,0],[0,0,30,17,17,30,16,14],[1,1,15,17,17,17,17,0],[2,0,3,2,2,2,7,0],[8,0,12,8,8,8,9,6],[1,1,9,5,3,5,9,0],[3,2,2,2,2,2,7,0],[0,0,11,21,21,21,17,0],[0,0,15,17,17,17,17,0],[0,0,14,17,17,17,14,0],[0,0,15,17,17,15,1,1],[0,0,30,17,17,30,16,16],[0,0,13,19,1,1,1,0],[0,0,30,1,14,16,15,0],[2,2,15,2,2,18,12,0],[0,0,17,17,17,25,22,0],[0,0,17,17,17,10,4,0],[0,0,17,17,21,21,10,0],[0,0,17,10,4,10,17,0],[0,0,17,17,17,30,16,14],[0,0,31,8,4,2,31,0],[12,2,2,1,2,2,12,0],[1,1,1,1,1,1,1,1],[3,4,4,8,4,4,3,0],[0,0,2,21,8,0,0,0]];
+const T = {"T_TICK":[1800,12],"T_OK":[1200,35,1800,45],"T_BACK":[1500,35,1000,45],"T_NO":[300,70,0,25,260,90],"T_MENU":[800,30,1200,30,1600,40],"T_STOP":[1600,50,1200,50,800,80],"T_START":[523,80,659,80,784,80,1047,160],"T_WAKE":[784,60,1047,100],"T_SLEEP":[1047,80,784,80,523,160],"T_WATER":[900,25,1300,25,1000,25,1500,25,1100,25,1700,35],"T_MIST":[3200,8,0,10,3600,8,0,10,3300,8,0,10,3800,8],"T_FEED":[500,30,0,20,600,30,0,20,500,30,0,20,750,60],"T_AIM":[1400,20,0,25,1400,20],"T_GROW":[660,45,880,45,1100,45,1320,80],"T_SNIP":[2600,14,0,28,2000,20],"T_SUN":[1047,45,1319,45,1568,45,2093,90],"T_SHADE":[1047,45,880,45,698,45,523,90],"T_OPEN":[700,18,850,18,1030,18,1250,18,1500,40],"T_SHUT":[1500,18,1250,18,1030,18,850,18,700,40],"T_BAL":[784,40,988,40,784,60],"T_ROOTS":[330,60,294,60,262,90],"T_LEAVES":[1568,30,1760,30,1976,30,1760,50],"T_WOOD":[420,25,0,45,420,25,0,45,420,35],"T_PAUSED":[700,60,500,90],"T_X1":[1000,30],"T_X2":[1000,25,0,20,1300,25],"T_X4":[1000,20,0,15,1300,20,0,15,1700,25],"T_COLD":[2400,30,2000,30,1700,30,2400,60],"T_WARM":[600,50,750,50,900,90],"T_ROOT":[1200,40,1500,40,1200,40,1900,80],"T_PLANT":[392,80,523,80,659,80,784,80,1047,180],"T_SHAKE":[2200,14,1500,14,2400,14,1400,14,2600,14,1300,30],"T_PIN":[1900,15,0,15,2300,25],"T_DRY":[500,40,420,40,350,80],"T_WET":[900,25,1200,25,1600,25,1200,50],"T_LAMP":[1700,20,2100,30],"T_SWAP":[1000,30,1500,30,1000,30],"T_FIGHT":[392,90,0,30,392,90,0,30,523,90,784,220],"T_SWISH":[2600,20,2200,20,1800,20,1400,20,1000,30,0,260,300,60],"T_CRIT":[2600,20,2000,20,1400,20,0,260,500,40,250,40,500,40,200,90],"T_SHIELD":[500,40,700,40,900,80],"T_BOOM":[400,60,600,60,900,60,1300,60,1900,90,0,120,250,60,180,120],"T_CALL":[1568,90,0,60,1568,90,0,60,2093,180],"T_RADIO":[1000,30,0,40,1500,30,0,40,2000,30,0,40,2500,60],"T_BAD":[600,100,450,100,300,160],"T_APHID":[1500,30,1600,30,1500,30,1600,30,1500,30,1600,60],"T_HEAT":[900,90,1000,90,1100,90,1200,160],"T_GONE":[1300,50,1700,80],"T_THIRST":[700,80,0,60,700,80,0,60,500,180],"T_STAGE":[659,70,784,70,988,70,1319,160],"T_DIE":[440,200,370,200,311,200,220,500],"T_WIN":[784,120,988,120,1175,120,1568,300,0,60,1175,120,1568,450],"S_SPRING":[1047,60,1319,60,1568,60,2093,120],"S_SUMMER":[1319,90,1568,90,1319,120],"S_AUTUMN":[1175,90,988,90,784,140],"S_WINTER":[2093,70,0,50,1976,70,0,50,1568,160],"K_ZELKOVA":[784,50,988,80],"K_ACER":[1175,40,1397,40,1760,80],"K_OAK":[262,80,330,120],"K_PINE":[523,100,494,120],"K_BIRCH":[1319,25,1568,25,1760,25,2093,40],"K_CHERRY":[1568,60,1480,60,1760,100]};
+const WORDS = {"Zelkova":"Zelkova","Acer":"Esdoorn","Oak":"Eik","Pine":"Den","Birch":"Berk","Cherry":"Kers","The easy one":"De makkelijke","No special powers":"Geen speciale kracht","Fiery, more sugar":"Vurig, meer suiker","Thirsty, hates heat":"Dorstig, haat hitte","Tough as nails":"Zo taai als leer","Slow and hungry":"Traag en hongerig","Drinks little":"Drinkt weinig","Very slow":"Heel langzaam","Fast, cheap branches":"Snel, makkelijk takken","Shows its thirst":"Heeft snel dorst","Pink in spring":"Roze in de lente","Aphids love it":"Luizen zijn er gek op","Spring":"Lente","Summer":"Zomer","Autumn":"Herfst","Winter":"Winter","Balanced":"Verdeeld","Roots":"Wortels","Leaves":"Bladeren","Wood":"Hout","Easy":"Makkelijk","Normal":"Normaal","Real time":"Echte tijd","No sugar left.":"De suiker was op.","It dried out.":"Hij is uitgedroogd.","The roots rotted. Too wet!":"De wortels zijn verrot. Te nat!","No plant food left.":"De plantenvoeding was op.","The cloth dried out.":"De doek was uitgedroogd.","Mold. Too wet and warm.":"Schimmel. Te nat en te warm.","Seedling":"kiemplantje","Sapling":"klein boompje","Young tree":"jonge boom","Pre-bonsai":"bijna-bonsai","off":"uit","cable port":"kabelpoort","top hat":"bovenop","Old roots":"Oude wortels","Fire leaves":"Vuurbladeren","Acorn bombs":"Eikelbommen","Needle rain":"Naaldregen","Whip":"Zweep","Blossom sip":"Bloesemslok","also heals you":"maakt jou ook beter","keeps burning":"blijft branden","hits hardest":"slaat het hardst","goes through bark":"gaat door de bast","drains their charge":"steelt hun lading","drinks their health":"drinkt hun kracht","Aphids! Shake the stick!":"Luizen! Schud de stick!","The aphids left.":"De luizen zijn weg.","Heatwave! Shade or close the pores.":"Hittegolf! Schaduw of poren dicht.","Winter. The tree sleeps.":"Winter. De boom slaapt.","Summer. Mind the water.":"Zomer. Let op het water.","Autumn. Save some sugar.":"Herfst. Spaar suiker.","Spring! Time to grow.":"Lente! Tijd om te groeien.","A root! Plant it at 10 mm.":"Een wortel! Plant hem bij 10 mm.","You are a %s!":"Je bent nu een %s!","The gardener waters you.":"De tuinman geeft je water.","Water":"Water","Feed":"Voeden","Grow":"Groeien","Cut":"Knippen","In sun":"In de zon","In shade":"In schaduw","Pores open":"Poren open","Pores shut":"Poren dicht","Speed %dx":"Tempo %dx","Paused":"Pauze","Real soil: %d%%":"Echte grond: %d%%","Real light: %d%%":"Echt licht: %d%%","Soil is wet enough":"Grond is nat genoeg","The soil is dry!":"De grond is droog!","Soil is fine":"Grond is goed","Again in %d days":"Weer over %d dagen","Soil needs food":"Grond wil voeding","Soil has food":"Grond heeft voeding","Asleep till spring":"Slaapt tot de lente","Branches %d of %d":"Takken %d van %d","Shape your tree":"Geef je boom vorm","M5: move the pot":"M5: verzet de pot","Needs more roots":"Wil meer wortels","Needs more leaves":"Wil meer bladeren","In balance: grows fast":"Balans: groeit snel","Shut saves water":"Dicht spaart water","Open makes sugar":"Open maakt suiker","M5: change speed":"M5: ander tempo","A real tree lives here. Press M5 again to replace it.":"Hier leeft al een boom. Druk nog eens M5: vervangen.","One day here is one real day.":"Een dag hier is een echte dag.","In the fridge. Winter!":"In de koelkast. Winter!","In a warm, dark cupboard.":"In een warme, donkere kast.","Wait for 10 mm of root.":"Wacht op 10 mm wortel.","No root yet.":"Nog geen wortel.","Roots were tangled. Some broke.":"De wortels zaten vast. Er braken er een paar.","Planted! Now make it a tree.":"Geplant! Maak er een boom van.","Go water your real plant!":"Geef je echte plant water!","Your real plant has enough water.":"Je echte plant heeft genoeg water.","Too wet! Roots can rot.":"Te nat! Wortels kunnen rotten.","Plant food added.":"Voeding gegeven.","Too soon. It would burn.":"Te vroeg. Dat verbrandt de boom.","Asleep till spring.":"Slaapt tot de lente.","Still growing...":"Groeit nog...","Nothing to cut yet.":"Nog niets te knippen.","Move your real plant instead.":"Verzet je echte plant maar.","Trunk too weak. Grow wood.":"Stam te dun. Maak hout.","Needs %d sugar.":"Kost %d suiker.","Needs plant food.":"Wil plantenvoeding.","Snip!":"Knip!","Not with a sensor on G26. Use another pin.":"Niet met een sensor op G26. Kies een andere pin.","The radio did not start.":"De radio start niet.","Pick a soil pin first.":"Kies eerst een grond-pin.","Dry and wet are the same!":"Droog en nat zijn gelijk!","This is dry. Saved.":"Dit is droog. Bewaard.","This is wet. Saved.":"Dit is nat. Bewaard.","Keep growing!":"Groei maar door!","Shaken off!":"Eraf geschud!","Options":"Opties","My real plant":"Mijn echte plant","Sound: on":"Geluid: aan","Sound: off":"Geluid: uit","Light: low":"Licht: zacht","Light: middle":"Licht: midden","Light: high":"Licht: fel","Swap red and blue":"Rood/blauw wissel","Plant radio: on":"Plantradio: aan","Plant radio: off":"Plantradio: uit","Tips: on":"Tips: aan","Tips: off":"Tips: uit","Language: English":"Taal: Nederlands","Back":"Terug","Sends your plant to the plant board on a Cardputer.":"Stuurt je plant naar het plantenbord op een Cardputer.","Sent %u":"Gestuurd %u","Hook up a soil meter and your tree lives like your own plant.":"Sluit een grondmeter aan. Je boom leeft dan als je eigen plant.","Only if the pot is not blue.":"Alleen als de pot niet blauw is.","Tells you what your tree needs.":"Zegt wat je boom nodig heeft.","M5: ok":"M5: ok","B: next":"B: volgende","Soil: %s":"Grond: %s","Light: %s":"Licht: %s","Temp: %s":"Temp: %s","This is dry":"Dit is droog","This is wet":"Dit is nat","Soil %d%%  %d mV":"Grond %d%%  %d mV","Light %d%%  %d mV":"Licht %d%%  %d mV","Temp %.1f C":"Temp %.1f C","Temp: none found":"Temp: niets gevonden","Signal wire to this pin. Max 3.3 volt!":"Signaaldraad op deze pin. Max 3,3 volt!","Press M5 to pick the soil meter's pin.":"Druk M5: kies de pin van de grondmeter.","Light sensor. Signal max 3.3 volt!":"Lichtsensor. Signaal max 3,3 volt!","M5 ENV unit in the cable port, or ENV hat.":"M5 ENV in de kabelpoort, of de ENV hat.","Put the meter in dry soil, wait, press M5.":"Zet de meter in droge grond, wacht, druk M5.","Water the plant, wait, press M5.":"Geef de plant water, wacht, druk M5.","Steers your Real time tree.":"Stuurt je boom in Echte tijd.","Tiny Tree":"Tiny Tree","Keep growing":"Verder groeien","My real tree":"Mijn echte boom","New tree":"Nieuwe boom","Learn to play":"Leer spelen","Tree battle":"Boomgevecht","Pick your tree":"Kies je boom","M5: this one":"M5: deze","How hard?":"Hoe moeilijk?","Easy: with gardener":"Makkelijk met hulp","Normal: only you":"Normaal: zelf doen","One day = one real day":"1 dag = 1 echte dag","Even while it's off":"Ook als hij uit staat","The gardener helps you":"De tuinman helpt je","Jar, day %d":"Pot, dag %d","Day %d  %02d:%02d":"Dag %d  %02d:%02d","Day %d":"Dag %d","%d seeds":"%d zaden","1. Needs winter first. Press M5 for the fridge!":"1. Eerst winter. Druk M5: naar de koelkast!","1. Needs winter first. Press B: fridge.":"1. Eerst winter. Druk B: koelkast.","1. Winter in the fridge. Keep the cloth damp.":"1. Winter in de koelkast. Hou de doek vochtig.","2. Winter is over! Press M5 for warmth.":"2. Winter is voorbij! Druk M5: naar de warmte.","2. Winter is over! Press B: warmth.":"2. Winter is voorbij! Druk B: warmte.","Too long! Plant it now.":"Te lang! Plant hem nu.","3. Ready! Press M5 to plant it.":"3. Klaar! Druk M5: planten.","3. Ready! Press B: Plant it.":"3. Klaar! Druk B: planten.","A root! Wait for 10 mm.":"Een wortel! Wacht op 10 mm.","2. Warm and dark. Wait for a root.":"2. Warm en donker. Wacht op een wortel.","Your real plant is thirsty!":"Je echte plant heeft dorst!","Your real plant is too wet!":"Je echte plant is te nat!","Too wet! Stop water.":"Te nat! Geen water meer.","Thirsty! Water me.":"Dorst! Geef me water.","Starving! More light.":"Honger! Meer licht.","Hungry! Feed me.":"Geef me plantenvoeding!","Too many leaves!":"Te veel bladeren!","Too many roots!":"Te veel wortels!","Save and stop":"Bewaar en stop","Battery %d%%":"Batterij %d%%","Power button: sleep":"Aan/uit-knop: slapen","Your tree died":"Je boom is dood","It lived %d days.":"Werd %d dagen oud.","BONSAI!":"BONSAI!","The judge says %d":"De jury geeft %d","GOLD":"GOUD","SILVER":"ZILVER","BRONZE":"BRONS","No medal yet":"Nog geen medaille","To do better:":"Dit kan beter:","Perfect!":"Perfect!","a thicker trunk":"een dikkere stam","more branches":"meer takken","more roots":"meer wortels","more leaves":"meer bladeren","M5: start again":"M5: opnieuw","M5: keep growing":"M5: verder groeien","Cloth":"Doek","Warm %d%%":"Warm %d%%","Cold %d%%":"Koud %d%%","Root %dmm":"Wortel%dmm","Warmth %d%%":"Warmte%d%%","Mist":"Nat maken","To warmth":"Naar warm","To fridge":"Naar koud","Plant it":"Planten","Very wet: mold risk":"Erg nat: kans schimmel","The cloth is dry":"De doek is droog","The cloth is damp":"De doek is vochtig","Wants warmth first":"Wil eerst warmte","Wants a cold winter":"Wil een koude winter","Wants warmth now":"Wil nu warmte","Not ready":"Nog niet klaar","Ready!":"Klaar!","M5: do":"M5: doen","Sugar":"Suiker","Food":"Eten","Real":"Echt","Soil":"Grond","New branch":"Nieuwe tak","Costs %d sugar":"Kost %d suiker","Trunk too weak":"De stam is te dun","Still growing":"Groeit nog","Needs plant food":"Wil plantenvoeding","M5: grow":"M5: groei","B: next/hold":"B: volgende","Cut this?":"Dit eraf?","M5: snip":"M5: knip","You were away %d hours.":"Je was %d uur weg.","You were away %d days.":"Je was %d dagen weg.","Bark shield, +%d":"Bastschild, +%d","HP %d  Hit %d  Armor %d":"HP %d  Slag %d  Bast %d","Special: %s":"Truc: %s","Won %d  Lost %d":"Winst %d  Verlies %d","Practice tree. Grow":"Oefenboom. Kweek je","your own, it's better":"eigen boom: sterker!","Balanced: faster C":"In balans: snellere C","Not in balance":"Niet in balans","The computer":"De computer"," asked":" gevraagd"," calls!":" roept!","M5: fight":"M5: vecht","Round %d":"Ronde %d","Computer":"Computer","You":"Jij","M5 Leaves: swing":"M5 Blad: zwaai","B  Bark: hold still":"B  Bast: stilhouden","C = power button":"C = aan/uit-knop","C charges up":"C laadt op","SWING!":"ZWAAI!","STILL...":"STIL...","SHAKE!":"SCHUD!","Power %d":"Kracht %d","Waiting for":"Wachten op","You:":"Jij:","Their bark hurts: -%d":"Hun bast prikt: -%d","Your bark hurts: -%d":"Jouw bast prikt: -%d","You burn: -4":"Jij brandt: -4","They burn: -4":"Zij branden: -4","They left":"Ze zijn weg","YOU WIN!":"GEWONNEN!","You lost":"Verloren","A draw!":"Gelijk!","Now try a friend!":"Nu tegen een vriend!","Your tree is fine":"Je boom is in orde","M5: again":"M5: opnieuw","B: stop":"B: stop","M5: next":"M5: door","Give it water":"Geef water","Give plant food":"Geef voeding","Move it to the shade":"Zet hem in de schaduw","Move it to the sun":"Zet hem in de zon","Close the pores":"Doe de poren dicht","Open the pores":"Doe de poren open","Sugar to Roots":"Suiker naar Wortels","Sugar to Leaves":"Suiker naar Bladeren","Sugar to Wood":"Suiker naar Hout","Grow a branch":"Laat een tak groeien","%s: press M5":"%s: druk M5","%s: press B":"%s: druk B","Hi! You are a little tree. Press M5, the big button.":"Hoi! Jij bent een boompje. Druk op M5, de grote knop.","B is on the side. B picks what you do. Press B.":"B zit aan de zijkant. Met B kies je iets. Druk op B.","The soil is dry! Press B until you see Water. Then M5.":"De grond is droog! Druk B tot je Water ziet. Dan M5.","Good! Now press B until you see Grow. Then M5.":"Goed zo! Druk B tot je Groeien ziet. Dan M5.","Green dots are buds. B: pick one. M5: grow it. Make 2!":"Groene stipjes zijn knoppen. B: kies. M5: groei. Maak er 2!","Leaves make sugar from sun, water and air. Branches cost sugar. Press M5.":"Blad maakt suiker van zon, water en lucht. Takken kosten suiker. Druk M5.","You share the sugar. Press B until Balanced. Then M5 until Wood.":"Jij verdeelt suiker. Druk B tot Verdeeld. Dan M5 tot Hout.","More wood = more branches. More roots = more water. Press M5.":"Meer hout = meer takken. Meer wortels = meer water. Druk M5.","Keep the white bit in the green: as many roots as leaves. Press M5.":"Hou wit in het groen: dan zijn wortels en blad in balans. Druk M5.","Aphids eat your leaves! Shake the stick!":"Luizen eten je blad op! Schud de stick!","Your goal: 15 branches, 5 wood, 10 leaves and 1 year old. Press M5.":"Je doel: 15 takken, 5 hout, 10 blad en 1 jaar oud. Druk M5.","Well done! Hold B for the menu. Now your own tree: press M5.":"Knap! Hou B vast voor het menu. Nu je eigen boom: druk M5.","Shelf and goals":"Plank en doelen","Shelf":"Plank","Goals":"Doelen","Still empty.":"Nog leeg.","Finished trees":"Bomen die klaar zijn","come to stand here":"komen hier te staan","Hold B: back":"B lang: terug","M5: pick":"M5: kies","B: shelf":"B: plank","Other name":"Andere naam","Remove":"Weg ermee","Sure?":"Zeker weten?","%d points, day %d":"%d punten, dag %d","Shape":"Vorm","Even":"Balans","Space":"Ruimte","Care":"Zorg","Wide low, narrow top":"Breed onder smal top","Fill the empty side":"Vul de lege kant","Space out branches":"Geef takken ruimte","The judge looks:":"De jury kijkt:","On your shelf now":"Staat nu op je plank","Your shelf is full":"Je plank is vol","New tree: %s":"Nieuwe boom: %s","Goal: %s":"Doel: %s","Locked":"Op slot","First make a bonsai":"Maak eerst een bonsai","of the %s":"van de %s","Tilt to aim the branch":"Kantel: kies de kant","Grow a bonsai":"Maak een bonsai","Win gold":"Win goud","A leaning tree":"Een scheve boom","In perfect balance":"Precies in balans","A branch down low":"Een lage tak","Perfect outline":"De mooiste vorm","Win without shade":"Win zonder schaduw","Win without cutting":"Win zonder knippen","Win with pores open":"Win met poren open","Win with tips off":"Win zonder tips","All 6 kinds":"Alle 6 soorten","Win a tree battle":"Win een boomgevecht","Games":"Spelletjes","Marble":"Knikker","Copycat":"Doe mij na","Balloon":"Ballon","Fast finger":"Snelle hand","Buzz wire":"Zoemdraad","Fruit piano":"Fruitpiano","Hide and seek":"Verstoppertje","Tilt. Roll to the star, mind the holes!":"Kantel. Rol naar de ster, pas op voor de gaten!","Tilt to fly. It shoots by itself. M5: big bomb.":"Kantel om te vliegen. Schiet vanzelf. M5: grote bom.","Watch the moves. Then do them all again!":"Kijk goed. Doe daarna alles precies na!","Blow on the hole at the side, or press M5.":"Blaas bij het gaatje, of druk op M5.","2 players. Green light? Press! One has M5, one has B.":"2 spelers. Groen? Druk! De een heeft M5, de ander B.","Wire 1 in G33, wire 2 in GND. They may not touch!":"Draad 1 in G33, draad 2 in GND. Ze mogen elkaar niet raken!","Wires from G32 and G33 into fruit. Touch the fruit!":"Draad van G32 en G33 in fruit. Raak het fruit aan!","2 sticks. One hides, one seeks.":"2 sticks. De een verstopt zich, de ander zoekt.","LEFT":"LINKS","RIGHT":"RECHTS","SHAKE":"SCHUD","Level %d":"Level %d","Watch!":"Kijk!","Your turn!":"Jij!","Blow!":"Blaas!","Press M5":"Druk M5","PRESS!":"DRUK!","Wait...":"Wacht...","%s wins!":"%s wint!","%s was too early!":"%s was te vroeg!","in %d ms":"in %d ms","BZZZT!":"BZZZT!","Steady...":"Rustig...","At the end? Press M5":"Aan het eind? Druk M5","Low":"Laag","Middle":"Midden","High":"Hoog","Tilt: low or high":"Kantel: laag of hoog","Who are you?":"Wie ben jij?","I hide this one":"Ik verstop deze","I am the seeker":"Ik ben de zoeker","FOUND!":"GEVONDEN!","Shhh...":"Sssst...","Put me somewhere!":"Leg mij ergens neer!","No signal yet":"Nog geen signaal","BURNING HOT!":"GLOEIEND HEET!","Hot!":"Heet!","Warm":"Warm","Cold":"Koud","Ice cold":"IJskoud","Found it? Press M5":"Gevonden? Druk M5","Best: %d":"Record: %d","From age %d":"Vanaf %d jaar","M5: play":"M5: spelen","You made it!":"Gelukt!","Too many buzzes":"Te vaak geraakt","%d seconds":"%d seconden","Touched: %d":"Geraakt: %d","New record!":"Nieuw record!","Game over":"Afgelopen","Keep the wires apart first":"Hou de draden eerst los"};
+const LESSON = ["","Hi! You are a little tree. Press M5, the big button.","B is on the side. B picks what you do. Press B.","The soil is dry! Press B until you see Water. Then M5.","Good! Now press B until you see Grow. Then M5.","Green dots are buds. B: pick one. M5: grow it. Make 2!","Leaves make sugar from sun, water and air. Branches cost sugar. Press M5.","You share the sugar. Press B until Balanced. Then M5 until Wood.","More wood = more branches. More roots = more water. Press M5.","Keep the white bit in the green: as many roots as leaves. Press M5.","Aphids eat your leaves! Shake the stick!","Your goal: 15 branches, 5 wood, 10 leaves and 1 year old. Press M5.","Well done! Hold B for the menu. Now your own tree: press M5."];
+// The rules, line by line the same as TinyTreeStick/tree.h, lesson.h and duel.h. data.js (made by build.py) holds the stick's own numbers.
+const MAXSEG = 30, MAXDEPTH = 7, ROOT_CAP = 8, YEAR = 120, JAR = 0, TREE = 1;
+const [N_NONE, N_APHIDS, N_GONE, N_HEAT, N_SEASON, N_WIN, N_DIED, N_ROOT, N_STAGE, N_GARDENER] = Array(10).keys();
+const min = Math.min, max = Math.max, int = Math.trunc, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const dice32 = () => Math.random() * 4294967296 >>> 0;
+const SEASONS = ["Spring", "Summer", "Autumn", "Winter"], ENERGY = ["Balanced", "Roots", "Leaves", "Wood"], MODES = ["Easy", "Normal", "Real time"];
+const CAUSE = ["", "No sugar left.", "It dried out.", "The roots rotted. Too wet!", "No plant food left.", "", "The cloth dried out.", "Mold. Too wet and warm."];
+const STAGE = ["Seedling", "Sapling", "Young tree", "Pre-bonsai"];
+const P_PEST = [.008, .015, .010], SL = [.7, 1, .6, .3], TP = [14, 26, 12, 1], EW = [[.34, .33, .33], [.7, .15, .15], [.15, .7, .15], [.15, .15, .7]];
+
+class Game {
+  constructor() { this.clear(); }
+  clear() { Object.assign(this, { magic: 0, species: 0, mode: 0, phase: JAR, dead: false, won: false, sun: false, pores: false, energy: 0, speed: 0, rs: 0, day: 0, clock: 0, lastDay: 0, cloth: 0, coldDays: 0, warmDays: 0, heat: 0, rootMm: 0, dryT: 0, wetT: 0, seeds: 0, fridge: false,
+    sugar: 0, water: 0, food: 0, health: 0, roots: 0, leaves: 0, wood: 0, soil: 0, soilFood: 0, fertCd: 0, pests: 0, hot: 0, season: 0, cause: 0, stage: 0, seg: [], note: 0, used: 0, id: 0, off: false }); }
+  get n() { return this.seg.length; }
+  next() { let s = this.rs; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return this.rs = s >>> 0; }
+  f() { return (this.next() >>> 8) / 16777216; }
+  r(a, b) { return a + (b - a) * this.f(); }
+  sp() { return SP[this.species]; }
+  yearLen() { return this.mode == 2 ? 365 : YEAR; }
+  live() { let k = 0; for (const s of this.seg) k += s.alive ? 1 : 0; return k; }
+  tips() { let k = 0; for (const s of this.seg) k += s.alive && !s.kids ? 1 : 0; return k; }
+  branchCap() { return min(3 + int(this.wood * 2.5), MAXSEG); }
+  leafCap() { return 1 + this.tips() * 2.5; }
+  sugarCap() { return 30 + this.roots * 15; }
+  lean() { const r = this.roots * 2.2; return this.leaves + r < .1 ? 0 : (this.leaves - r) / (this.leaves + r); }
+  leafy() { return clamp((this.lean() - .2) / .4, 0, 1); }
+  rooty() { return clamp((-this.lean() - .2) / .4, 0, 1); }
+  balanced() { return Math.abs(this.lean()) <= .2; }
+  cost(i) { return (5 + this.seg[i].depth * 1.5) * this.sp().cost; }
+  start(s, m, seed) {
+    this.clear(); Object.assign(this, { magic: 0x54543031, species: s, mode: m, rs: (seed | 1) >>> 0, sun: true, pores: true, speed: 1, cloth: 70, seeds: 5, soil: 55, soilFood: 70 });
+    if (m == 2) this.plantIt();
+  }
+  plantIt() {
+    const tangled = this.rootMm > 50;
+    Object.assign(this, { phase: TREE, day: 0, lastDay: 0, health: tangled ? 60 : 100, sugar: 16, water: 50, food: 40, roots: tangled ? .3 : .6, leaves: 1.2, wood: 0, seg: [] });
+    this.addSeg(-1, 0, 1, 0, .17, 0);
+  }
+  addSeg(p, dx, dy, dz, len, depth) {
+    let k = this.seg.findIndex(s => !s.alive);
+    if (k < 0) { if (this.n >= MAXSEG) return; k = this.n; }
+    const l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    this.seg[k] = { dx: dx / l * len, dy: dy / l * len, dz: dz / l * len, parent: p, depth, kids: 0, grown: 0, alive: true };
+    if (p >= 0) this.seg[p].kids++;
+  }
+  base(i) { let x = 0, y = 0, z = 0; for (let p = this.seg[i].parent, g = 0; p >= 0 && g < 12; p = this.seg[p].parent, g++) { const s = this.seg[p]; x += s.dx * s.grown; y += s.dy * s.grown; z += s.dz * s.grown; } return [x, y, z]; }
+  cantGrow(i) {
+    const s = this.seg[i];
+    if (!s.alive || s.kids >= 2 || s.depth >= MAXDEPTH) return 1;
+    if (s.grown < 1) return 2; if (this.season == 3) return 3; if (this.live() >= this.branchCap()) return 4;
+    if (this.sugar < this.cost(i)) return 5; if (this.food < 3) return 6; return 0;
+  }
+  isBud(i) { const s = this.seg[i]; return s.alive && s.kids < 2 && s.depth < MAXDEPTH; }
+  grow(i, way = null) {   // way: the direction a finger chose (phone only)
+    this.sugar -= this.cost(i); this.food -= 3;
+    if (way) { const b = this.base(i), g = this.seg[i], len = .15 * Math.pow(.85, g.depth + 1) * this.r(.95, 1.15); this.addSeg(i, way[0], max(way[1], (.02 - b[1] - g.dy) / len), way[2], len, g.depth + 1); return; }   // never into the soil
+    const p = this.seg[i], l = Math.sqrt(p.dx * p.dx + p.dy * p.dy + p.dz * p.dz), ux = p.dx / l, uy = p.dy / l, uz = p.dz / l;
+    let ax = this.r(-1, 1), ay = this.r(-.2, .2), az = this.r(-1, 1), k;
+    if (p.kids) for (const s of this.seg) if (s.alive && s.parent == i) { ax = -s.dx; ay = -s.dy; az = -s.dz; }
+    k = ax * ux + ay * uy + az * uz; ax -= k * ux; ay -= k * uy; az -= k * uz;
+    let al = Math.sqrt(ax * ax + ay * ay + az * az); if (al < .001) { ax = 1; ay = 0; az = 0; al = 1; }
+    const a = (p.kids ? this.r(.7, 1.1) : this.r(.2, .5)) * this.sp().spread, sn = Math.sin(a) / al, cs = Math.cos(a);
+    let mx = 0, mz = 0, m = 0;
+    for (let j = 0; j < this.n; j++) if (this.seg[j].alive) { const [x, , z] = this.base(j); mx += x + this.seg[j].dx; mz += z + this.seg[j].dz; m++; }
+    mx *= 1.6 / m; mz *= 1.6 / m;
+    this.addSeg(i, ux * cs + ax * sn - mx, uy * cs + ay * sn + this.sp().lift, uz * cs + az * sn - mz, .15 * Math.pow(.85, p.depth + 1) * this.r(.85, 1.15), p.depth + 1);
+  }
+  kill(i) { let k = 1; const s = this.seg[i]; s.alive = false; if (s.parent >= 0) this.seg[s.parent].kids--; for (let j = 0; j < this.n; j++) if (this.seg[j].alive && this.seg[j].parent == i) k += this.kill(j); return k; }
+  cut(i) { const b = this.live(), k = this.kill(i); this.leaves *= 1 - .8 * k / b; this.roots = max(.3, this.roots * (1 - .3 * k / b)); this.health = max(1, this.health - 1.5); }
+  addWater() { this.soil = min(100, this.soil + 30); }
+  feed() { if (this.fertCd > 0) return false; this.soilFood = min(100, this.soilFood + 35); this.fertCd = 15; return true; }
+  jar(dt) {
+    if (this.dead) return; const s = this.sp(); this.day += dt;
+    this.cloth = max(0, this.cloth - (this.fridge ? .9 : 2.6) * dt);
+    if (this.mode == 0) this.cloth = clamp(this.cloth, 55, 80);
+    if (this.warmDays < s.warm) { if (!this.fridge) this.warmDays += dt; }
+    else if (this.coldDays < s.cold) { if (this.fridge) this.coldDays += dt; }
+    else if (!this.fridge) { this.heat += 15 * dt; if (this.heat > s.warmth) { const was = this.rootMm > 0; this.rootMm += 3.2 * dt; if (!was) this.note = N_ROOT; } }
+    else if (this.rootMm > 0) this.rootMm += .3 * dt;
+    this.dryT = this.cloth < s.dry ? this.dryT + dt : 0; this.wetT = !this.fridge && this.cloth > 85 ? this.wetT + dt : 0;
+    if (this.dryT > 3 || this.wetT > 4) { this.cause = this.dryT > 3 ? 6 : 7; this.dryT = this.wetT = 0; if (this.seeds) this.seeds--; }
+    if (!this.seeds) { this.dead = true; this.note = N_DIED; }
+  }
+  newDay() {
+    if (this.fertCd) this.fertCd--; if (this.hot) this.hot--; if (this.pests && !--this.pests) this.note = N_GONE;
+    if (this.mode == 0) {
+      if (this.soil < 35 && this.f() < .85) { this.addWater(); this.note = N_GARDENER; }
+      if (this.soilFood < 35 && !this.fertCd && this.f() < .3) this.feed();
+      this.sun = this.season != 1;
+    }
+    if (!this.pests && this.season != 3 && this.leaves > 1.5 && this.day > 8 && this.f() < P_PEST[this.mode] * this.sp().pests) { this.pests = 5 + this.next() % 5; this.note = N_APHIDS; }
+    if (this.mode && !this.hot && this.season == 1 && this.f() < (this.mode == 2 ? .02 : .05)) { this.hot = 3 + this.next() % 3; this.note = N_HEAT; }
+  }
+  step(dt, real) {
+    if (this.dead) return; const s = this.sp(); this.day += dt;
+    const ns = this.mode == 2 ? real : int(this.day / 30) % 4; if (ns != this.season) { this.season = ns; this.note = N_SEASON; }
+    if (int(this.day) != this.lastDay) { this.lastDay = int(this.day); this.newDay(); }
+    const winter = this.season == 3, dorm = winter ? .35 : 1, sun = this.sun, hot = this.hot;
+    const light = SL[this.season] * (sun ? .9 : .54) * (hot ? 1.1 : 1), temp = (TP[this.season] + (hot ? 13 : 0)) * .4 + 12 + (sun ? 2 : 0) + (hot ? 4 : 0);
+    const heatf = 1 + max(0, temp - 22) * .08 * s.heat;
+    this.soil -= (1 + max(0, temp - 12) * .12) * (sun ? 1.2 : .85) * .85 * dt; if (this.soil > 80) this.soil -= (this.soil - 80) * .35 * dt; this.soil = clamp(this.soil, 0, 100);
+    for (const g of this.seg) if (g.grown < 1) g.grown = min(1, g.grown + dt * .5);
+    const up = clamp(this.roots * 10 * this.soil / 100 * dt, 0, max(0, 100 - this.water)); this.water += up; this.soil = max(0, this.soil - up * .2);
+    const nu = clamp(this.roots * 1.6 * this.soilFood / 100 * dt, 0, max(0, 100 - this.food)); this.food += nu; this.soilFood = max(0, this.soilFood - nu * .25);
+    const st = this.pores ? 1 : .2, tl_ = this.leafy(), tr_ = this.rooty();
+    this.water = max(0, this.water - this.leaves * 1.6 * s.thirst * (.3 + light) * heatf * st * dorm * (1 + .5 * tl_ - .3 * tr_) * dt);
+    if (tl_ > 0 && this.water < 40 && !winter) this.leaves = max(0, this.leaves - .5 * tl_ * dt);
+    const wf = clamp(this.water / 45, 0, 1), nf = .35 + .65 * clamp(this.food / 35, 0, 1);
+    const photo = this.leaves * 3 * s.photo * light * wf * nf * st * dt, pay = (this.roots * .35 * (1 + .6 * tr_) + this.leaves * .3 + this.wood * .12 + this.live() * .04) * dorm * dt;
+    this.sugar += photo - pay; if (this.pests) this.leaves = max(0, this.leaves - .35 * s.pests * dt);
+    if (this.sugar > 8 && !winter) {
+      let spend = min(this.sugar - 8, (.4 + (this.roots + this.leaves + this.wood) * .06) * s.growth * (this.balanced() ? 1.2 : 1 - .35 * tr_ - .2 * tl_) * dt);
+      if (this.food < 3) spend *= .2;
+      const w = EW[this.energy]; let tr = spend * w[0], tl = spend * w[1], tw = spend * w[2];
+      tl = min(tl, max(0, this.leafCap() - this.leaves) * 2); tr = min(tr, (ROOT_CAP - this.roots) * 2);
+      this.roots += tr * .5; this.leaves += tl * .5 * (1 + .6 * tr_); this.wood += tw * .15;
+      this.sugar -= tr + tl + tw; this.food = max(0, this.food - (tr + tl + tw) * .6 * s.hunger);
+    }
+    this.sugar = min(this.sugar, this.sugarCap());
+    let dmg = 0, worst = 0; const hurt = (d, c) => { dmg += d; if (d > worst) { worst = d; this.cause = c; } };
+    if (this.sugar < 0) { this.sugar = 0; this.leaves = max(0, this.leaves - .15 * dt); hurt(4, 1); }
+    if (this.water < 15) hurt((15 - this.water) * .4, 2);
+    if (this.soil > 88) { this.roots = max(.1, this.roots - .03 * dt); hurt(2.5, 3); }
+    if (this.food < 3) hurt(1, 4);
+    if (dmg > 0) this.health -= dmg * s.tough * (this.mode ? 1 : .5) * dt; else { this.health = min(100, this.health + (this.balanced() ? 3 : 2) * dt); this.cause = 0; }
+    if (this.health <= 0) { this.health = 0; this.dead = true; this.note = N_DIED; return; }
+    const b = this.live(), g = b >= 15 && this.wood >= 5 ? 3 : b >= 8 && this.wood >= 2.5 ? 2 : b >= 3 ? 1 : 0;
+    if (g > this.stage) { this.stage = g; this.note = N_STAGE; }
+    if (!this.won && b >= 15 && this.wood >= 5 && this.leaves >= 10 && this.day >= this.yearLen()) { this.won = true; this.note = N_WIN; }
+  }
+  run(days, rs) { while (days > 0 && !this.dead) { const d = min(days, .05); this.step(d, rs); days -= d; } }
+  score() { return int(min(1, this.wood / 11) * 25 + min(1, this.roots / 7) * 20 + min(1, this.live() / 28) * 25 + min(1, this.leaves / max(8, this.leafCap() * .6)) * 15 + this.health * .15); }
+}
+
+const [A_WATER, A_FEED, A_GROW, A_CUT, A_SUN, A_ENERGY, A_PORES, A_SPEED, A_N] = Array(9).keys();
+function tipFor(g) {   // [text, action] or null
+  if (g.phase != TREE || g.dead) return null; const own = g.mode != 0;
+  if (own && g.soil < 38) return ["Give it water", A_WATER];
+  if (own && g.sun && (g.hot || (g.season == 1 && g.water < 45))) return ["Move it to the shade", A_SUN];
+  if (g.pores && g.water < 20) return ["Close the pores", A_PORES];
+  if (!g.pores && (g.water > 45 || g.sugar < 5)) return ["Open the pores", A_PORES];
+  if (own && g.soilFood < 40 && !g.fertCd) return ["Give plant food", A_FEED];
+  if (own && !g.sun && !g.hot && (g.season != 1 || g.water > 75)) return ["Move it to the sun", A_SUN];
+  if (g.season == 3) return null;
+  const small = g.live() < g.branchCap(), full = g.leaves >= g.leafCap() - .3, l = g.lean();
+  if (l > .15 && g.roots < 7.9 && g.energy != 1) return ["Sugar to Roots", A_ENERGY];
+  if (l < -.15 && !full && g.energy != 2) return ["Sugar to Leaves", A_ENERGY];
+  if (g.sugar > 12 && small && g.live() < 24) for (let i = 0; i < g.n; i++) if (!g.cantGrow(i)) return ["Grow a branch", A_GROW];
+  if ((g.balanced() || full) && !small && g.energy != 3 && Math.abs(l) < .12) return ["Sugar to Wood", A_ENERGY];
+  if (l < -.15 && full && !small && g.energy != 3) return ["Sugar to Wood", A_ENERGY];
+  return null;
+}
+function followTips(g) {
+  for (let k = 0; k < 8; k++) { const t = tipFor(g); if (!t) return;
+    if (t[1] == A_WATER) g.addWater(); else if (t[1] == A_FEED) g.feed(); else if (t[1] == A_SUN) g.sun = !g.sun; else if (t[1] == A_PORES) g.pores = !g.pores;
+    else if (t[1] == A_ENERGY) g.energy = t[0][9] == 'R' ? 1 : t[0][9] == 'L' ? 2 : 3;
+    else { for (let i = 0; i < g.n; i++) if (!g.cantGrow(i)) { g.grow(i); break; } return; } }
+}
+function botDay(g, plan = -1) {
+  if (g.mode && g.soil < 38) g.addWater(); if (g.mode && g.soilFood < 45) g.feed(); if (g.mode) g.sun = !(g.season == 1 && g.water < 60);
+  g.pores = g.water > 22 || g.sugar < 6;
+  g.energy = plan >= 0 ? plan : g.lean() > .1 ? 1 : g.lean() < -.1 && g.leaves < g.leafCap() ? 2 : g.wood < 5.5 ? 3 : 0;
+  if (g.sugar > 14) for (let k = 0; k < g.n; k++) { const i = (k * 7 + int(g.day)) % g.n; if (!g.cantGrow(i) && g.live() < 18) { g.grow(i); break; } }
+}
+
+// ---- the battle
+const [M_NONE, M_LEAF, M_BARK, M_SPECIAL] = Array(4).keys(), [D_LOBBY, D_FIGHT, D_OVER, D_GONE] = Array(4).keys(), K_SP = [136, 123, 178, 165, 162, 130];
+const SPECIAL = ["Old roots", "Fire leaves", "Acorn bombs", "Needle rain", "Whip", "Blossom sip"];
+const SPECIAL_WHAT = ["also heals you", "keeps burning", "hits hardest", "goes through bark", "drains their charge", "drinks their health"];
+function packTree(g) {
+  const at = []; let k = 0; for (const s of g.seg) at.push(s.alive ? k++ : -1);
+  const p = { n: k, dead: g.dead ? 1 : 0, species: g.species, season: g.season, day: int(g.day) & 65535, health: int(g.health), water: int(g.water), soil: int(clamp(g.soil, 0, 100)), leaves5: int(min(255, g.leaves * 5)), wood10: int(min(255, g.wood * 10)), seg: [] };
+  g.seg.forEach((s, i) => { if (at[i] < 0) return; const f = 127 / .25 * s.grown, c = v => int(clamp(v * f, -127, 127)); p.seg[at[i]] = [s.parent < 0 ? -1 : at[s.parent], c(s.dx), c(s.dy), c(s.dz)]; });
+  return p;
+}
+function unpackTree(p) {
+  const g = new Game(), f = .25 / 127; Object.assign(g, { rs: 7, mode: 2, phase: TREE, sun: true, pores: true, species: p.species, season: p.season, day: p.day, health: p.health, water: p.water, soil: p.soil, leaves: p.leaves5 / 5, wood: p.wood10 / 10, dead: !!p.dead });
+  g.seg = p.seg.map(s => ({ parent: s[0], dx: s[1] * f, dy: s[2] * f, dz: s[3] * f, grown: 1, alive: true, kids: 0, depth: 0 }));
+  for (const s of g.seg) { if (s.parent >= 0) g.seg[s.parent].kids++; let d = 0; for (let q = s.parent; q >= 0; q = g.seg[q].parent) d++; s.depth = d; }
+  return g;
+}
+const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+function packetOk(p) {   // anything can come in over the air: trust nothing
+  if (!p || typeof p != 'object' || !whole(p.n, 1, MAXSEG) || !Array.isArray(p.seg) || p.seg.length != p.n || !whole(p.species, 0, 5) || !whole(p.season, 0, 3) || !whole(p.day, 0, 65535) || !whole(p.leaves5, 0, 255) || !whole(p.wood10, 0, 255)) return false;
+  for (const k of ['health', 'water', 'soil']) if (!whole(p[k], 0, 100)) return false; if (!whole(p.dead, 0, 1)) return false;
+  for (const s of p.seg) if (!Array.isArray(s) || s.length != 4 || !whole(s[0], -1, p.n - 1) || !s.every(v => whole(v, -127, 127))) return false;
+  for (let i = 0; i < p.n; i++) { let q = i, hops = 0; while (q >= 0) { if (++hops > MAXSEG) return false; q = p.seg[q][0]; } }
+  return true;
+}
+const choiceOk = c => c && typeof c == 'object' && whole(c.move, 0, 3) && whole(c.power, 0, 100);
+function duelOk(m) { return !!m && m.k == 'TTB1' && /^[0-9A-F]{6}$/.test(m.from) && typeof m.to == 'string' && whole(m.nonce, 1, 4294967295) && whole(m.peer, 0, 4294967295) && whole(m.fighting, 0, 1) && whole(m.round, 0, 255) && choiceOk(m.now) && choiceOk(m.before) && whole(m.roots10, 0, 100) && packetOk(m.tree); }
+function inBalance(p, r10) { const l = p.leaves5 * 2, r = int(min(r10, 100) * 22 / 10); return Math.abs(l - r) * 5 <= l + r; }
+function fighterOf(p, r10, nonce) {
+  const f = { sp: p.species, burn: 0, nonce: nonce >>> 0 }; f.maxhp = f.hp = max(20, int((34 + int(min(r10, 100) * 63 / 100)) * (50 + int(p.health / 2)) / 100));
+  f.dmg = 8 + int(min(p.leaves5, 125) * 11 / 100); f.armor = int(min(p.wood10, 120) * 4 / 100); f.left = f.hp; f.charge = inBalance(p, r10) ? 2 : 1; return f;
+}
+function hit(a, b, ca, cb, round) {
+  let r = a.nonce + b.nonce * 3 + round * 7919 >>> 0; r = (r ^ r >>> 16) >>> 0; r = Math.imul(r, 0x7feb352d) >>> 0; r = (r ^ r >>> 15) >>> 0; r = Math.imul(r, 0x846ca68b) >>> 0; r = (r ^ r >>> 16) >>> 0;
+  const o = { c: ca, dmg: 0, heal: 0, thorns: 0, burned: 0, crit: false, weak: false }, late = round > 12 ? (round - 12) * 15 : 0;
+  if (ca.move == M_BARK) { o.heal = late ? 0 : int(a.maxhp * (2 + int(ca.power / 25)) / 100); return o; }
+  let d = int(int(a.dmg * (60 + int(ca.power * 8 / 10)) / 100) * (90 + r % 21) / 100); const sp = ca.move == M_SPECIAL;
+  if (sp) { d = int(d * K_SP[a.sp] / 100); if (cb.move == M_LEAF) { d = int(d * 75 / 100); o.weak = true; } }
+  if ((r >>> 8 & 127) < 10 + int(ca.power / 8)) { d = int(d * 3 / 2); o.crit = true; }
+  if (!(sp && a.sp == 3)) d -= b.armor;
+  if (!sp && cb.move == M_BARK) { d = int(d * (60 - int(cb.power * 4 / 10)) / 100); o.thorns = 2 + b.armor + int(cb.power / 20); }
+  d += int(d * late / 100); o.dmg = max(1, d); if (sp && a.sp == 0) o.heal = int(a.maxhp * 10 / 100); if (sp && a.sp == 5) o.heal = int(o.dmg / 2);
+  return o;
+}
+function fightRound(a, b, ca, cb, round) {
+  ca = { ...ca }; cb = { ...cb }; if (ca.move == M_SPECIAL && a.charge < 3) ca.move = M_LEAF; if (cb.move == M_SPECIAL && b.charge < 3) cb.move = M_LEAF;
+  const oa = hit(a, b, ca, cb, round), ob = hit(b, a, cb, ca, round);
+  a.charge = ca.move == M_SPECIAL ? 0 : min(3, a.charge + 1); b.charge = cb.move == M_SPECIAL ? 0 : min(3, b.charge + 1);
+  if (ca.move == M_SPECIAL && a.sp == 4) b.charge = 0; if (cb.move == M_SPECIAL && b.sp == 4) a.charge = 0;
+  oa.burned = a.burn ? 4 : 0; ob.burned = b.burn ? 4 : 0; if (a.burn) a.burn--; if (b.burn) b.burn--;
+  if (ca.move == M_SPECIAL && a.sp == 1) b.burn = 3; if (cb.move == M_SPECIAL && b.sp == 1) a.burn = 3;
+  a.left = min(a.maxhp, a.hp + oa.heal - ob.dmg - oa.thorns - oa.burned); b.left = min(b.maxhp, b.hp + ob.heal - oa.dmg - ob.thorns - ob.burned);
+  a.hp = max(0, a.left); b.hp = max(0, b.left); return [oa, ob];
+}
+const NO_MOVE = { move: 0, power: 0 };
+class Duel {
+  begin(id, tree, r10, n) { Object.assign(this, { me: id, foe: '', want: false, bot: false, nonce: (n | 1) >>> 0, foeNonce: 0, heard: 0, state: D_LOBBY, round: 0, now: NO_MOVE, before: NO_MOVE, myTree: tree, foeTree: null, myRoots: r10, a: null, b: null, oa: null, ob: null, fresh: false }); }
+  challenge(id) { this.foe = id; this.want = true; }
+  fight(t, r10, n, ms) { this.foeTree = t; this.foeNonce = n; this.a = fighterOf(this.myTree, this.myRoots, this.nonce); this.b = fighterOf(t, r10, n); this.state = D_FIGHT; this.round = 1; this.now = this.before = NO_MOVE; this.heard = ms; }
+  out() { return { k: 'TTB1', from: this.me, to: this.want ? this.foe : '', nonce: this.nonce, peer: this.foeNonce, fighting: this.state != D_LOBBY ? 1 : 0, round: this.round, now: this.now, before: this.before, roots10: this.myRoots, tree: this.myTree }; }
+  in(m, ms) {
+    if (this.bot || !this.want || m.from != this.foe || m.to != this.me) return;
+    if (this.state == D_LOBBY && (!m.fighting || m.peer == this.nonce)) this.fight(m.tree, m.roots10, m.nonce, ms);
+    if (this.state == D_LOBBY || this.state == D_GONE || m.nonce != this.foeNonce) return;
+    this.heard = ms; if (this.state != D_FIGHT || !this.now.move || !m.fighting) return;
+    if (m.round == this.round && m.now.move) this.step(m.now); else if (m.round == this.round + 1 && m.before.move) this.step(m.before);
+  }
+  choose(c) { if (this.state == D_FIGHT && !this.now.move) this.now = c; }
+  step(theirs) { [this.oa, this.ob] = fightRound(this.a, this.b, this.now, theirs, this.round); this.before = this.now; this.now = NO_MOVE; this.round++; this.fresh = true; if (!this.a.hp || !this.b.hp || this.round > 40) this.state = D_OVER; }
+  tick(ms, dice) {
+    if (this.state != D_FIGHT) return;
+    if (this.bot) { if (this.now.move) { const d = dice >>> 8 & 127; this.step({ power: 25 + dice % 60, move: this.b.charge >= 3 && d < 75 ? M_SPECIAL : this.a.charge >= 3 ? (d < 90 ? M_LEAF : M_BARK) : d < 82 ? M_LEAF : M_BARK }); } }
+    else if (ms - this.heard > 8000) this.state = D_GONE;
+  }
+  result() { const x = int(this.a.left * 1000 / this.a.maxhp), y = int(this.b.left * 1000 / this.b.maxhp); return x > y ? 1 : x < y ? -1 : 0; }
+}
+// The judge (phone only): 50 points for care (half the stick's own score) and 50 for the shape. The shape is measured all around the tree, so turning the pot changes nothing.
+function crown(g) { const l = []; for (let i = 0; i < g.n; i++) { const s = g.seg[i]; if (s.alive && !s.kids) { const [x, y, z] = g.base(i); l.push([x + s.dx, y + s.dy, z + s.dz]); } } return l; }
+function shape(g) {
+  const l = crown(g), n = l.length; if (n < 3) return { outline: 0, balance: 0, space: 0, lean: 0, low: l.length ? l[0][1] : 0 };
+  const r = l.map(p => Math.hypot(p[0], p[2])), R = max(.05, ...r), top = max(...l.map(p => p[1])), low = min(...l.map(p => p[1])), band = [0, 0, 0]; let cx = 0, cz = 0, room = 0;
+  l.forEach((p, i) => { cx += p[0] / n; cz += p[2] / n; const b = min(2, int((p[1] - low) / max(.01, top - low) * 3)); band[b] = max(band[b], r[i] / R); let near = 9; l.forEach((q, j) => { if (j != i) near = min(near, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])); }); room += min(1, near / .15) / n; });
+  const off = Math.hypot(cx, cz), err = (Math.abs(band[0] - 1) + Math.abs(band[1] - .75) + Math.abs(band[2] - .4)) / 3, wide = 2 * R / top;   // wide below, narrow on top, not a pole and not a pancake
+  return { outline: clamp(1.15 - err * 3.4, 0, 1) * clamp(1 - max(.7 - wide, wide - 1.9, 0) * 1.6, 0, 1), balance: clamp(1.05 - off / R * 3.6, 0, 1), space: clamp((room - .6) / .38, 0, 1), lean: off / top, low };
+}
+function judge(g) { const s = shape(g), care = g.score(); return { ...s, care: care / 100, total: Math.round(care * .5 + s.outline * 18 + s.balance * 16 + s.space * 16) }; }
+const medalOf = p => p >= 80 ? 3 : p >= 65 ? 2 : p >= 50 ? 1 : 0;
+// The picture: 240 dots high and 135 (the stick) or more wide, in the stick's own 65536 colours. The same as TinyTreeStick/draw.h.
+const sin = Math.sin, cos = Math.cos, sqrt = Math.sqrt;
+let H, EX, MID, BOT, YO = 0, W, UP, OX, CX, fb, keep;   // OX: dots added on each side of the stick's 135. UP: rows of sky added on top, they have a y below 0.
+// EX: rows added between the stick's scene and its panel, so the panel sits at the bottom. The scene itself sinks by MID. YO: what is being drawn now sinks by this much
+function wide(w, up = 0, more = 0) { BOT = more > 30 ? 8 : 0; EX = max(0, more - BOT); MID = int(EX * .65); H = 240 + EX + BOT; W = w; UP = up; OX = int((w - 135) / 2); CX = int(w / 2); fb = new Uint16Array(W * (H + UP)); keep = new Uint16Array(W * (178 + UP + EX)); keepWas = ''; }
+function rgb(r, g, b) { r = r < 0 ? 0 : r > 255 ? 255 : r | 0; g = g < 0 ? 0 : g > 255 ? 255 : g | 0; b = b < 0 ? 0 : b > 255 ? 255 : b | 0; return (r & 0xF8) << 8 | (g & 0xFC) << 3 | b >> 3; }
+const C = rgb, INK = C(226, 240, 214), SOFT = C(140, 164, 126), LIME = C(154, 255, 128), RED = C(255, 96, 72), PANEL = C(16, 28, 16);
+function px(x, y, c) { x |= 0; y = (y | 0) + YO; if (x >= 0 && x < W && y >= -UP && y < H) fb[(y + UP) * W + x] = c; }
+function box(x, y, w, h, c) { x |= 0; y = (y | 0) + YO; w |= 0; h |= 0; for (let j = max(-UP, y), e = min(H, y + h); j < e; j++) for (let i = max(0, x), f = min(W, x + w); i < f; i++) fb[(j + UP) * W + i] = c; }
+function dim(x, y, w, h) { y += YO; for (let j = max(-UP, y); j < min(H, y + h); j++) for (let i = max(0, x), q = (j + UP) * W; i < min(W, x + w); i++) fb[q + i] = fb[q + i] >> 2 & 0x39E7; }
+function frame(x, y, w, h, c) { box(x, y, w, 1, c); box(x, y + h - 1, w, 1, c); box(x, y, 1, h, c); box(x + w - 1, y, 1, h, c); }
+let tooWide = '';
+function text(x, y, s, c, k = 1) {
+  x |= 0; if (x < 0 || x + s.length * 6 * k - k > W) tooWide = s;
+  for (let q = 0; q < s.length; q++, x += 6 * k) { const g = FONT[s.charCodeAt(q) - 32]; if (g) for (let j = 0; j < 8; j++) for (let i = 0; i < 5; i++) if (g[j] >> i & 1) { if (k == 1) px(x + i, y + j, c); else box(x + i * k, y + j * k, k, k, c); } }
+}
+function center(y, s, c, k = 1) { text(int((W - s.length * 6 * k + k) / 2), y, s, c, k); }
+function cutAt(s, cols) { let n = s.length; if (n > cols) { n = cols; while (n > 1 && s[n] != ' ') n--; if (n <= 1) n = cols; } return n; }
+function wrap(x, y, cols, s, c) { while (s) { const n = cutAt(s, cols); text(x, y, s.slice(0, n), c); y += 11; s = s.slice(n).trimStart(); } }
+function hash(v) { v >>>= 0; v = (v ^ v >>> 16) >>> 0; v = Math.imul(v, 0x7feb352d) >>> 0; v = (v ^ v >>> 15) >>> 0; v = Math.imul(v, 0x846ca68b) >>> 0; return (v ^ v >>> 16) >>> 0; }
+const hf = v => (hash(v) >>> 8) / 16777216;
+let SOIL = 139, fit = 1, yaw = .6, cy_ = 1, sy_ = 0, zoom = 1;
+function proj(x, y, z) { const u = x * cy_ + z * sy_, d = -x * sy_ + z * cy_; return [CX + u * 150 * zoom, SOIL - y * 150 * zoom + d * 45 * zoom, d]; }
+const SKY = [[150,196,214,214,226,190], [112,182,226,210,232,200], [184,178,170,236,206,160], [150,164,186,214,220,228]], HILL = [[122,158,96], [92,142,78], [176,132,78], [168,178,184]];
+function paintBack(g, L, ms) {
+  const q = g.phase == JAR ? 0 : g.season, t = SKY[q], h = HILL[q], k = (L.sun ? 1 : .68) * (1 - L.night * .82), kb = k + L.night * .12;
+  const T0 = -UP - MID;
+  for (let y = T0; y < 150; y++) {
+    const a = (y - T0) / (150 - T0), r = int((t[0] + (t[3] - t[0]) * a) * k + L.heat * 30), gg = int((t[1] + (t[4] - t[1]) * a) * k), b = int((t[2] + (t[5] - t[2]) * a) * kb - L.heat * 40), c0 = rgb(r, gg, b), c1 = rgb(r + 6, gg + 5, b + 6);
+    for (let x = 0; x < W; x++) fb[(y - T0) * W + x] = x + y & 1 ? c0 : c1;
+  }
+  if (L.night > .5) for (let i = 0; i < 26; i++) { const b = 150 + int(60 * sin(ms * .002 + i)); px(hash(i * 7) % W, 26 - MID + hash(i * 13) % (70 + MID), rgb(b, b, b)); }
+  for (let x = 0; x < W; x++) {
+    const a = int(104 + 9 * sin(x * .045 + 1) + 4 * sin(x * .11)), b = int(116 + 7 * sin(x * .06 + 4));
+    for (let y = a; y < b; y++) px(x, y, rgb((h[0] + 40) * k, (h[1] + 36) * k, (h[2] + 44) * kb)); for (let y = b; y < 134; y++) px(x, y, rgb(h[0] * k, h[1] * k, h[2] * kb));
+  }
+  for (let y = 128; y < 178 + EX - MID; y++) {
+    const plank = int((y - 128) * (y - 100) / 420), gap = int((y - 127) * (y - 99) / 420) != plank;
+    for (let x = 0; x < W; x++) { const n = hf(plank * 977 + (x >> 3) + int(y / 2) * 31) * 14 + hf(y * 131 + (x >> 4)) * 12, f = gap ? .55 : 1; px(x, y, rgb((106 + n) * k * f, (68 + n * .7) * k * f, (44 + n * .5) * kb * f)); }
+  }
+}
+let keepAt = 0, keepWas = '';
+function backdrop(g, L, ms, k) {
+  const key = [g.phase == JAR ? 9 : g.season, int(L.night * 40), L.sun, L.heat > 0, g.phase == TREE ? int(zoom * 400) : 0].join();
+  if (key == keepWas && ms - keepAt < 1000) { fb.set(keep); return; }
+  paintBack(g, L, ms); if (g.phase == TREE) pot(g, k); keep.set(fb.subarray(0, W * (178 + UP + EX))); keepWas = key; keepAt = ms;
+}
+function ell(cx, cy, rx, ry, r, g, b, shade) { for (let j = -int(ry); j <= int(ry); j++) { const w = int(rx * sqrt(max(0, 1 - j * j / (ry * ry)))); for (let i = -w; i <= w; i++) { const s = 1 - shade * (i / rx * .5 + .2); px(cx + i, cy + j, rgb(r * s, g * s, b * s)); } } }
+function pot(g, k) {
+  const R = 46 * zoom, Q = 14 * zoom, deep = int(25 * fit), by = SOIL + deep;
+  if (fit == 1) for (let j = 0; j < 9; j++) for (let i = -46; i < 62; i++) if (i * i / 3200 + (j - 3) * (j - 3) / 30 < 1 && i + j & 1) px(CX + i + 6, by + 6 + j, rgb(30 * k, 18 * k, 10 * k));
+  for (let d = deep; d >= 0; d--) {
+    let rx = R - d * .34, ry = Q - d * .06; if (d == deep) rx -= 4 * fit; const rim = d < 4 * fit; if (rim) { rx += 2 * fit; ry += .5 * fit; }
+    for (let j = 0; j <= int(ry); j++) { const w = int(rx * sqrt(max(0, 1 - j * j / (ry * ry))));
+      for (let i = -w; i <= w; i++) { if (d && d < deep - 1 && fit == 1 && i * i / ((rx - 3) * (rx - 3)) + (j + 3) * (j + 3) / (ry * ry) < .8) continue;
+        const u = i / rx, s = ((rim ? 1.08 : .92) - .42 * max(0, u) - .18 * max(0, -u - .5) + (u > -.52 && u < -.36 ? .22 : 0)) * k; px(CX + i, SOIL + d + j, rgb(128 * s, 176 * s, 196 * s)); } }
+  }
+  for (let a = 0; a < 420; a++) { const t = a * .01496, x = int(CX + (R + 1) * cos(t)), y = int(SOIL + (Q + .5) * sin(t)); px(x, y, rgb(176 * k, 212 * k, 224 * k)); px(x, y + 1, rgb(150 * k, 194 * k, 210 * k)); }
+}
+const MOSS = [[96,146,50], [58,112,52], [44,92,48], [136,168,62], [150,176,132]], RK = [[-.17,-.12,13,38,1], [.16,.1,9,9,0], [-.1,.17,5,5,0], [.21,-.09,4,4,0]];
+function moss(g, k) {
+  const R = 44 * zoom, Q = 12.6 * zoom, dry = clamp((32 - g.soil) / 30, 0, 1), pxs = [], pzs = [];
+  for (let i = 0; i < 8; i++) { const a = hf(g.rs ? 11 + i * 5 : i) * 6.28, r = sqrt(hf(i * 9 + 77)) * .95; pxs.push(cos(a) * r); pzs.push(sin(a) * r); }
+  for (let j = -int(Q); j <= int(Q); j++) { const w = int(R * sqrt(max(0, 1 - j * j / (Q * Q))));
+    for (let i = -w; i <= w; i++) {
+      const u = i / R, v = j / Q, x = u * cy_ - v * sy_, z = u * sy_ + v * cy_; let best = 0, bd = 9;
+      for (let q = 0; q < 8; q++) { const dx = x - pxs[q], dz = z - pzs[q], dd = dx * dx + dz * dz; if (dd < bd) { bd = dd; best = q; } }
+      const h = hash(int(x * 40 + 99) * 131 + int(z * 40 + 99)), m = MOSS[best % 5]; let s = (.78 + (h & 255) / 255 * .42) * (1 - .25 * max(0, u)) * k; if (g.soil > 88) s *= .7;
+      let r = int(m[0] + (132 - m[0]) * dry), gg = int(m[1] + (104 - m[1]) * dry), b = int(m[2] + (60 - m[2]) * dry); if (u * u + v * v > .93) { r = 70; gg = 48; b = 32; }
+      px(CX + i, SOIL + j, rgb(r * s, gg * s, b * s)); } }
+}
+function rock(x, z, w, h, pointy, id, k) {
+  const [sx, sy] = proj(x, 0, z); w *= zoom; h *= zoom;
+  for (let j = 0; j < int(h); j++) { const t = j / h, hw = w * (pointy ? 1 - t * t * .55 - t * .4 : sqrt(max(0, 1 - t * t))) + (hf(id * 31 + int(j / 3)) - .5) * 2, lean = pointy ? t * 3 : 0;
+    for (let i = int(-hw); i <= hw; i++) { const u = i / max(1, hw), s = (.95 - .42 * u + t * .25 + (hf(id * 977 + int(j / 2) * 61 + int((i + 64) / 2)) - .5) * .3) * k; px(sx + i + lean, sy - j + 1, rgb((pointy ? 84 : 122) * s, (pointy ? 88 : 120) * s, (pointy ? 98 : 114) * s)); } }
+}
+function limb(x0, y0, x1, y1, r0, r1, c, white, id, k) {
+  const dx = x1 - x0, dy = y1 - y0, n = max(1, int(sqrt(dx * dx + dy * dy) * 1.5));
+  for (let s = 0; s <= n; s++) { const t = s / n, r = r0 + (r1 - r0) * t, x = x0 + dx * t, y = y0 + dy * t, q = Math.ceil(r);
+    for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { if (i * i + j * j > r * r + .3) continue;
+      const u = r > .8 ? (i * .8 + j * .3) / r : 0, h = hash(int(y + j) * 57 + int(int(x + i) / 2) + id * 991); let sh = (1.02 - .42 * u) * k * (.86 + (h & 63) / 210); if (white && (h >>> 8) % 9 == 0) sh *= .3;
+      px(x + i, y + j, rgb(c[0] * sh, c[1] * sh, c[2] * sh)); } }
+}
+const yearPos = g => g.mode == 2 ? .5 : (g.day - int(g.day / 30) * 30) / 30, DRY = [142, 108, 58];
+function leafCol(g, h, s, k, o) {
+  const p = g.sp(), q = yearPos(g), f = (h >>> 8 & 255) / 255; let a = p.spring, b = p.summer, m;
+  if (g.season == 0) m = q * .7 + f * .2; else if (g.season == 1) m = .8 + f * .2;
+  else { m = clamp((g.season == 3 ? 1 : q * 1.7) * p.autumn + f * .5 - .25, 0, 1); a = p.summer; b = h & 1 ? p.fallA : p.fallB; if (p.autumn == 0) m = 0; }
+  const dry = g.dead ? 1 : clamp((25 - g.water) / 25, 0, 1) * .7;
+  for (let i = 0; i < 3; i++) { let v = a[i] + (b[i] - a[i]) * m; v += (DRY[i] - v) * dry; o[i] = int(clamp(v * s * k, 0, 255)); }
+}
+let showBuds = false, spots = [];   // spots: where each branch begins and ends in the picture
+function reach(g) { let ext = .3, top = .3; for (let i = 0; i < g.n; i++) if (g.seg[i].alive) { const [a, b, c] = g.base(i), s = g.seg[i], x = a + s.dx, z = c + s.dz; ext = max(ext, sqrt(x * x + z * z) + .06); top = max(top, b + s.dy + .07); } return [ext, top]; }
+function tree(g, k, ms) {
+  cy_ = cos(yaw); sy_ = sin(yaw); const X0 = [], Y0 = [], X1 = [], Y1 = [], D1 = [], it = [], sp = g.sp(), o = [0, 0, 0];
+  const girth = (1.3 + g.wood * .62) * sp.girth * fit, droop = g.dead ? 6 : clamp((25 - g.water) / 25, 0, 1) * 5, [ext, top] = reach(g);
+  let want = clamp(min(58 / (ext * 150), 108 / (top * 150)), .62, 1) * fit; if (fit < 1) zoom = want; zoom = Math.abs(want - zoom) < .004 ? want : zoom + (want - zoom) * .2;
+  for (let i = 0; i < g.n; i++) { const s = g.seg[i]; if (!s.alive) continue; const [x, y, z] = g.base(i); let d0; [X0[i], Y0[i], d0] = proj(x, y, z); const sway = sin(ms * .0011 + s.depth) * .004 * s.depth;
+    [X1[i], Y1[i], D1[i]] = proj(x + s.dx * s.grown + sway, y + s.dy * s.grown, z + s.dz * s.grown); it.push([(d0 + D1[i]) / 2, 0, i]); if (g === G) spots[i] = [X0[i], Y0[i], X1[i], Y1[i]]; if (!s.kids || s.depth >= 2) it.push([D1[i] + .03, 1, i]); }
+  for (let i = 0; i < 4; i++) it.push([-RK[i][0] * sy_ + RK[i][1] * cy_, 2, i]);
+  it.sort((a, b) => a[0] - b[0]);
+  const pads = it.filter(q => q[1] == 1).length, bare = g.season == 3 && sp.leaf != 2 ? .3 : g.season == 2 && sp.leaf != 2 ? 1 - yearPos(g) * .45 : 1;
+  let per = int(clamp(int(g.leaves * 100 * bare / max(1, pads)) + 4, 0, 90) * (fit < .5 ? .3 : 1)); if (g.leaves < .1) per = 0;
+  for (const [depth, kind, i] of it) { const lit = k * (1 + depth * .5);
+    if (kind == 2) { const r = RK[i]; rock(r[0] * .95, r[1] * .95, r[2], r[3], r[4], i + 3, k); continue; }
+    const s = g.seg[i];
+    if (kind == 0) { let r0 = max(.8, girth * Math.pow(.76, s.depth)); const r1 = max(.6, girth * Math.pow(.76, s.depth + 1)); if (!s.depth) r0 *= 1.35; limb(X0[i], Y0[i], X1[i], Y1[i], r0, r1, sp.bark, sp.white, i, lit); continue; }
+    const rx = (s.kids ? .06 : .09) + g.leaves * .0022, ry = rx * (sp.leaf == 2 ? .42 : .5), cnt = int((s.kids ? int(per / 2) : per) * s.grown);
+    for (let q = 0; q < cnt; q++) { const h = hash(i * 4099 + q * 17 + 5), an = (h & 1023) / 1023 * 6.283, rr = sqrt((h >>> 10 & 1023) / 1023), v = (h >>> 20 & 1023) / 1023 * 2 - 1;
+      const x = cos(an) * rr * rx, z = sin(an) * rr * rx, y = v * ry * sqrt(1 - rr * rr * .8) + ry * .5, u = x * cy_ + z * sy_, d = -x * sy_ + z * cy_, lx = int(X1[i] + u * 150 * zoom), ly = int(Y1[i] - y * 150 * zoom + d * 45 * zoom + droop * rr);
+      const sh = .72 + .42 * (y / ry) * .7 - u / rx * .16 + hf(h) * .22; leafCol(g, h, sh, lit, o);
+      if (sp.blossom && g.season == 0 && !g.dead && h % 100 < 62) { const e = lit * (sh + .22); o[0] = min(255, 250 * e); o[1] = min(255, 176 * e); o[2] = min(255, 200 * e); }
+      const col = rgb(o[0], o[1], o[2]), dk = rgb(o[0] * .72, o[1] * .72, o[2] * .72);
+      if (sp.leaf == 1) { px(lx, ly, col); px(lx - 1, ly - 1, col); px(lx + 1, ly - 1, col); px(lx, ly - 1, col); px(lx, ly + 1, dk); px(lx + (h & 1 ? 2 : -2), ly, col); }
+      else if (sp.leaf == 2) { px(lx, ly, col); px(lx, ly - 1, col); px(lx + (h & 1 ? 1 : -1), ly - 2, col); px(lx, ly + 1, dk); }
+      else { px(lx, ly, col); px(lx - 1, ly, col); px(lx + 1, ly, col); px(lx, ly - 1, col); px(lx + 1, ly + 1, dk); } }
+    if (g.pests) for (let q = 0; q < 3; q++) { const h = hash(i * 77 + q + int(ms / 400)), x = int(X1[i] + h % 13 - 6), y = int(Y1[i] - (h >>> 8) % 9 + 2); px(x, y, rgb(220, 255, 90)); px(x + 1, y, rgb(20, 40, 10)); }
+  }
+  if (!g.dead && g.season != 3) for (let i = 0; i < g.n; i++) if (g.isBud(i) && g.seg[i].grown >= 1 && showBuds) {
+    const can = g !== G || !g.cantGrow(i), x = int(X1[i]), y = int(Y1[i]); if (!can) { box(x - 1, y - 1, 3, 3, rgb(96, 120, 60)); continue; }   // a dull dot: not now
+    const beat = int(ms / 400 + i) % 2; box(x - 2, y - 2, 5, 5, rgb(30, 70, 20)); box(x - 1, y - 1, 3, 3, beat ? rgb(220, 255, 170) : rgb(150, 255, 80)); for (const [a, b] of [[0, -3], [0, 3], [-3, 0], [3, 0]]) if (beat) px(x + a, y + b, rgb(170, 255, 90)); }
+}
+function highlight(g, i, ms) {
+  if (i < 0 || !(int(ms / 200) % 2)) return;
+  for (let j = 0; j < g.n; j++) { const s = g.seg[j]; if (!s.alive) continue; let hit_ = false; for (let p = j; p >= 0; p = g.seg[p].parent) if (p == i) hit_ = true; if (!hit_) continue;
+    const [x, y, z] = g.base(j), [a, b] = proj(x, y, z), [c, d] = proj(x + s.dx * s.grown, y + s.dy * s.grown, z + s.dz * s.grown); for (let t = 0; t <= 16; t++) box(a + (c - a) * t / 16, b + (d - b) * t / 16, 2, 2, rgb(255, 60, 40)); }
+}
+function gauge(x, y, n, v, c, bad, ms) {
+  const at = dutch ? 37 : 31, w = 62 - at, bx = x + at; text(x, y, n, bad && int(ms / 300) % 2 ? rgb(255, 80, 60) : rgb(214, 226, 200)); frame(bx, y, w + 2, 8, rgb(92, 112, 84)); box(bx + 1, y + 1, w, 6, rgb(14, 24, 14)); box(bx + 1, y + 1, clamp(int(v * w), 0, w), 6, c);
+}
+function jar(g, k, ms) {
+  const x0 = 26 + OX, x1 = 109 + OX, y0 = 62, y1 = 160, wet = g.cloth / 100; box(x0 + 2, y0, x1 - x0 - 4, y1 - y0, rgb(170 * k, 196 * k, 190 * k));
+  for (let y = 118; y < y1 - 3; y++) for (let x = x0 + 3; x < x1 - 3; x++) { if (int(y - 118 - 5 * sin(x * .17)) < 0) continue; const chk = int((x - OX + y) / 7) + int((x - OX - y + 200) / 7) & 1, s = (chk ? 1 : .86) * (1 - wet * .3) * k; px(x, y, rgb(236 * s, 226 * s, (206 + wet * 26) * s)); }
+  for (let i = 0; i < 5; i++) { const sx = 42 + OX + i * 13, sy = 124 + (i & 1) * 9, ok = i < g.seeds;
+    if (ok && g.rootMm > 0) for (let r = 0; r < min(20, int(g.rootMm * .8 * (.8 + i * .08))); r++) box(sx + 1 + 2 * sin(r * .3 + i), sy + 4 + r, 2, 1, rgb(255 * k, 252 * k, 236 * k));
+    ell(sx + 1, sy, 5, 4, ok ? 150 : 84, ok ? 92 : 90, ok ? 48 : 78, .9); if (ok) px(sx - 1, sy - 2, rgb(230, 190, 140)); }
+  if (wet > .6) for (let i = 0; i < 14; i++) px(x0 + 6 + hash(i) % 70, y0 + 8 + (hash(i * 3) + int(ms / 60)) % 46, rgb(230, 246, 255));
+  frame(x0, y0, x1 - x0, y1 - y0, rgb(220 * k, 236 * k, 236 * k)); box(x0 + 5, y0 + 6, 2, 78, rgb(246 * k, 252 * k, 252 * k)); box(x0 - 2, y0 - 9, x1 - x0 + 4, 9, rgb(196 * k, 150 * k, 86 * k)); box(x0 - 2, y0 - 2, x1 - x0 + 4, 2, rgb(140 * k, 100 * k, 54 * k));
+}
+wide(135);
+// The game: screens, buttons, lesson, battle. The same as TinyTreeStick.ino, lesson.h and battle.h, minus the parts that need the stick's own plugs.
+let dutch = true, soundOn = true, tipsOn = true, bright = 2, wins = 0, losses = 0, testing = false;
+const PHONE_NL = {   // words that differ because this is a phone
+  "Aphids! Shake the phone!": "Luizen! Schud je telefoon!", "Tap: wake up": "Tik: wakker worden", "Same Wi-Fi? Friends": "Zelfde wifi? Dan", "show up by themselves": "zie je ze vanzelf", "Tap to go on": "Tik om door te gaan", "Tap your move": "Tik op je keuze", "Charging...": "Laadt op...", "Balanced: faster trick": "Balans: snellere truc",
+  "Feed": "Voed", "Sun": "Zon", "Shade": "Koel", "Cut": "Knip", "Open": "Open", "Shut": "Dicht", "Mix": "Mix", "Roots": "Wortel", "Leaves": "Blad", "Wood": "Hout", "Pause": "Pauze", "Menu": "Menu", "Mist": "Nevel", "Fridge": "Koelkast", "Warmth": "Warmte", "Plant it": "Planten", "Snip": "Knip!", "Done": "Klaar", "This one": "Deze", "Again": "Opnieuw", "Stop": "Stop", "More": "Meer", "How to play": "Uitleg", "Start again": "Opnieuw",
+  "New tree: %s": "Nieuwe boom: %s", "Locked": "Op slot", "First make a bonsai": "Maak eerst een bonsai", "of the %s": "van de %s",
+  "Lesson": "Les", "Guide": "Uitleg", "Shelf": "Plank", "Goals": "Doelen", "Battle": "Gevecht", "Shape": "Vorm", "Even": "Balans", "Space": "Ruimte", "Care": "Zorg", "Name": "Naam", "Remove": "Weg", "Sure?": "Zeker?", "Name of your tree": "Naam van je boom", "%d points, day %d": "%d punten, dag %d",
+  "Still empty.": "Nog leeg.", "Finished trees": "Bomen die klaar zijn", "come to stand here": "komen hier te staan", "Wide below, narrow on top": "Breed onder, smal boven", "Fill the empty side": "Vul de lege kant", "Give branches more room": "Geef takken meer ruimte", "Goal: %s": "Doel: %s", "On your shelf now": "Staat nu op je plank", "Your shelf is full": "Je plank is vol", "The judge looks:": "De jury kijkt:", "On": "Verder",
+  "New branch! -%d sugar": "Nieuwe tak! -%d suiker", "In the sun": "In de zon", "In the shade": "In de schaduw", "Pores open: makes sugar": "Poren open: maakt suiker", "Pores shut: saves water": "Poren dicht: spaart water", "Sugar to all": "Suiker naar alles", "Grow: swipe from a green dot": "Groei: veeg vanaf een groene stip", "Tap a branch to cut": "Tik op een tak om te knippen", "Cut this one? Tap Snip": "Deze eraf? Tik op Knip!",
+  "1. Needs winter first. Tap Fridge.": "1. Eerst winter. Tik op Koelkast.", "2. Winter is over! Tap Warmth.": "2. De winter is voorbij! Tik op Warmte.", "3. Ready! Tap Plant it.": "3. Klaar! Tik op Planten.", "A real tree lives here. Tap again to replace it.": "Hier woont een echte boom. Tik nog eens om hem te vervangen.", "Tap again to start": "Tik nog eens"
+};
+const L_ = s => dutch ? PHONE_NL[s] || WORDS[s] || s : s;
+const F = (s, ...a) => { let i = 0; return L_(s).replace(/%(0?)(\d*)([dsu%])/g, (m, z, w, t) => t == '%' ? '%' : String(a[i++]).padStart(+w || 0, z ? '0' : ' ')); };
+
+const [TITLE, PICK, LEVEL, PLAY, CUTS, PAUSE, END, OPTS, BATTLE, HELP, SHELF, VIEW, GOALS] = Array(13).keys();
+let scr = TITLE, back_ = TITLE, G = new Game(), P = new Game(), sel = 0, act = 0, cutSel = -1, asleep = false;
+let lastInput = 0, lastSave = 0, noteAt = 0, dropAt = 0, note = '', noteBad = false, sure = false, reals = false, quicks = false, spin = .6, tilt0 = 0, tick_ = 0;
+const T_ENERGY = [T.T_BAL, T.T_ROOTS, T.T_LEAVES, T.T_WOOD], T_SPEED = [T.T_PAUSED, T.T_X1, T.T_X2, T.T_X4], T_SEASON = [T.S_SPRING, T.S_SUMMER, T.S_AUTUMN, T.S_WINTER], T_TREE = [T.K_ZELKOVA, T.K_ACER, T.K_OAK, T.K_PINE, T.K_BIRCH, T.K_CHERRY];
+const play = t => { if (soundOn) HW.play(t); }, millis = () => HW.ms();
+const now = () => HW.seconds(), calOf = t => { const d = new Date(t * 1000); return { m: d.getUTCMonth() + 1, hh: d.getUTCHours(), mm: d.getUTCMinutes() }; }, realSeason = () => int((calOf(now()).m + 9) % 12 / 3);
+const say = (s, bad = false) => { note = s; noteBad = bad; noteAt = millis(); };
+const key = mode => mode == 2 ? 'real' : 'quick';
+const inGame = () => (scr >= PLAY && scr <= END) || ((scr == OPTS || scr == HELP) && back_ != TITLE);
+function save() { if (!inGame() || G.magic != 0x54543031 || testing || lesson) return; shelve(); if (G.dead) HW.put(key(G.mode), null); else HW.put(key(G.mode), JSON.stringify(G)); lastSave = millis(); }
+function read(mode) { try { const t = JSON.parse(HW.get(key(mode))); if (!t || t.magic != 0x54543031 || !Array.isArray(t.seg)) return null; return Object.assign(new Game(), t); } catch { return null; } }
+function load(mode) { const t = read(mode); if (!t) return false; G = t; return true; }
+function showOff(sp) {
+  P.start(sp, 1, 4242 + sp * 31); P.plantIt(); Object.assign(P, { wood: 6.5, leaves: 13, water: 90, day: sp == 1 ? 85 : sp == 5 ? 5 : 45, season: sp == 1 ? 2 : sp == 5 ? 0 : 1 });
+  for (let q = 0; q < 400 && P.live() < 19; q++) { const i = P.next() % P.n; if (P.seg[i].kids < 2 && P.seg[i].depth < 6) P.grow(i); P.sugar = 40; P.food = 90; } for (const s of P.seg) s.grown = 1;
+}
+function go(s) { scr = s; sure = false; if (s == TITLE || s == PICK) lesson = 0; sel = 0; cutSel = -1; showBuds = false; zones = []; pull = null; lastInput = millis(); if (s == TITLE) { reals = !!read(2); quicks = !!read(1); showOff(1); } if (s == PICK) showOff(0); }
+
+function notes() {
+  const n = G.note; G.note = N_NONE;
+  if (n == N_APHIDS) { say(L_("Aphids! Shake the phone!"), true); play(T.T_APHID); HW.buzz(120); }
+  else if (n == N_GONE) { say(L_("The aphids left.")); play(T.T_GONE); }
+  else if (n == N_HEAT) { say(L_("Heatwave! Shade or close the pores."), true); play(T.T_HEAT); }
+  else if (n == N_SEASON) { say(L_(["Spring! Time to grow.", "Summer. Mind the water.", "Autumn. Save some sugar.", "Winter. The tree sleeps."][G.season])); play(T_SEASON[G.season]); }
+  else if (n == N_ROOT) { say(L_("A root! Plant it at 10 mm.")); play(T.T_ROOT); }
+  else if (n == N_STAGE) { say(F("You are a %s!", L_(STAGE[G.stage]))); play(T.T_STAGE); }
+  else if (n == N_GARDENER) { say(L_("The gardener waters you.")); play(T.T_WATER); }
+  else if (n == N_WIN) { play(T.T_WIN); finish(); save(); go(END); } else if (n == N_DIED) { play(T.T_DIE); save(); go(END); }
+}
+const allowed = a => !(G.mode == 0 && (a == A_WATER || a == A_FEED || a == A_SUN)) && !(G.mode == 2 && a == A_SPEED);
+
+// ---- the lesson
+const [, LS_HI, LS_WATER, LS_BUDS, LS_SUGAR, LS_WOOD, LS_WHY, LS_SCALE, LS_APHIDS, LS_GOAL, LS_DONE] = Array(11).keys();
+const STEPS = [[], ["Hi! You are a little tree. Tap the screen.", "Hoi! Jij bent een boompje. Tik op het scherm."], ["The soil is dry! Tap Water.", "De grond is droog! Tik op Water."], ["Well done! Swipe from a green dot: a branch grows that way. Make 2!", "Goed zo! Veeg vanaf een groene stip: zo groeit er een tak. Maak er 2!"],
+  ["Leaves make sugar from sun, water and air. Branches cost sugar. Tap the screen.", "Blad maakt suiker van zon, water en lucht. Takken kosten suiker. Tik op het scherm."], ["You share out the sugar. Tap Mix until it says Wood.", "Jij verdeelt de suiker. Tik op Mix tot er Hout staat."], ["More wood = more branches. More roots = more water. Tap the screen.", "Meer hout = meer takken. Meer wortels = meer water. Tik op het scherm."],
+  ["Keep white in the green: then roots and leaves are in balance. Tap the screen.", "Hou wit in het groen: dan zijn wortels en blad in balans. Tik op het scherm."], ["Aphids eat your leaves! Shake the phone!", "Luizen eten je blad op! Schud je telefoon!"], ["Your goal: 15 branches, 5 wood, 10 leaves and 1 year old. Tap the screen.", "Je doel: 15 takken, 5 hout, 10 blad en 1 jaar oud. Tik op het scherm."], ["Clever! Now grow your own tree. Tap the screen.", "Knap! Nu je eigen boom. Tik op het scherm."]];
+let lesson = 0, lessonLive = 0, lessonAt = 0;
+const lessonRead = () => [LS_HI, LS_SUGAR, LS_WHY, LS_SCALE].includes(lesson) || lesson >= LS_GOAL || (lesson == LS_APHIDS && millis() - lessonAt > 12000), lessonAct = () => lesson == LS_WATER ? A_WATER : lesson == LS_WOOD ? A_ENERGY : -1;
+function lessonNext() { lesson++; lessonAt = millis(); play(lesson == LS_DONE ? T.T_WIN : T.T_STAGE); note = ''; G.pests = lesson == LS_APHIDS ? 9 : 0; if (lesson == LS_WOOD) G.energy = 0; if (lesson == LS_BUDS) lessonLive = G.live(); if (lesson > LS_DONE) { go(PICK); play(T.T_OK); } }
+function lessonStart() {
+  G.start(0, 1, 777); G.plantIt(); Object.assign(G, { energy: 0, wood: 2.6, leaves: 4.2, roots: 2, water: 60, sugar: 40, food: 80, soil: 16, day: 2, lastDay: 2 });
+  for (let q = 0; q < 60 && G.live() < 4; q++) { const i = G.next() % G.n; if (G.seg[i].kids < 2) G.grow(i); } for (const s of G.seg) s.grown = 1;
+  go(PLAY); act = A_PORES; note = ''; dropAt = 0; lesson = LS_HI; lessonAt = millis(); play(T.T_START);
+}
+function lessonTick(dt) {
+  G.run(dt / 2.6, 0); Object.assign(G, { note: N_NONE, dead: false, won: false, health: 100, cause: 0, hot: 0, season: 0, speed: 1, sun: true, pores: true, water: max(55, G.water), sugar: clamp(G.sugar, 38, 50), food: max(70, G.food), soilFood: 70 });
+  G.soil = lesson <= LS_WATER && G.soil < 38 ? 16 : max(45, min(75, G.soil)); if (lesson != LS_APHIDS) G.pests = 0; else { G.pests = 9; G.leaves = max(3, G.leaves); } if (G.day > 20) { G.day = 2; G.lastDay = 2; }
+  for (const s of G.seg) if (s.grown < 1) s.grown = min(1, s.grown + dt * .5);
+  if (lesson == LS_WATER && G.soil > 38 && millis() - dropAt > 900) lessonNext();
+  if (lesson == LS_BUDS && G.live() >= lessonLive + 2 && G.seg.every(s => s.grown >= 1)) lessonNext();
+  if (lesson == LS_WOOD && G.energy == 3) lessonNext();
+}
+
+// ---- what a tap does
+function doAct(a) {
+  act = a; if (lesson && a != lessonAct()) { play(T.T_NO); return; }
+  if (G.phase == JAR) {
+    if (act == 0) { G.cloth = min(100, G.cloth + 30); play(T.T_MIST); dropAt = millis(); }
+    else if (act == 1) { G.fridge = !G.fridge; play(G.fridge ? T.T_COLD : T.T_WARM); say(L_(G.fridge ? "In the fridge. Winter!" : "In a warm, dark cupboard.")); }
+    else if (G.rootMm < 10) { play(T.T_NO); say(L_(G.rootMm > 0 ? "Wait for 10 mm of root." : "No root yet.")); }
+    else { const bad = G.rootMm > 50; G.plantIt(); play(T.T_PLANT); say(L_(bad ? "Roots were tangled. Some broke." : "Planted! Now make it a tree."), bad); save(); }
+  }
+  else if (act == A_WATER) { G.addWater(); play(T.T_WATER); dropAt = millis(); if (G.soil > 88) say(L_("Too wet! Roots can rot."), true); }
+  else if (act == A_FEED) { if (G.feed()) { play(T.T_FEED); say(L_("Plant food added.")); } else { play(T.T_NO); say(L_("Too soon. It would burn.")); } }
+  else if (act == A_CUT) { if (G.live() < 2) { play(T.T_NO); say(L_("Nothing to cut yet.")); } else { note = ''; go(CUTS); play(T.T_AIM); } }
+  else if (act == A_SUN) { G.sun = !G.sun; if (!G.sun) G.used |= U_SHADE; play(G.sun ? T.T_SUN : T.T_SHADE); say(L_(G.sun ? "In the sun" : "In the shade")); }
+  else if (act == A_ENERGY) { G.energy = (G.energy + 1) % 4; play(T_ENERGY[G.energy]); say(L_(["Sugar to all", "Sugar to Roots", "Sugar to Leaves", "Sugar to Wood"][G.energy])); }
+  else if (act == A_PORES) { G.pores = !G.pores; if (!G.pores) G.used |= U_PORES; play(G.pores ? T.T_OPEN : T.T_SHUT); say(L_(G.pores ? "Pores open: makes sugar" : "Pores shut: saves water")); }
+  else if (act == A_SPEED) { G.speed = (G.speed + 1) % 4; play(T_SPEED[G.speed]); }
+}
+function snip() { G.used |= cutSel < 0 ? 0 : U_CUT; if (cutSel < 0 || !G.seg[cutSel].alive) { play(T.T_NO); return; } G.cut(cutSel); cutSel = -1; play(T.T_SNIP); HW.buzz(30); say(L_("Snip!")); save(); if (G.live() < 2) go(PLAY); }
+function keepOn(mode) { play(T.T_OK); if (load(mode)) go(PLAY); }
+function choose(i) {   // how hard?
+  if (i == 3) { go(PICK); play(T.T_BACK); return; }
+  if (i == 2 && !sure) { sel = 2; sure = true; if (reals) say(L_("A real tree lives here. Tap again to replace it."), true); play(reals ? T.T_NO : T.T_TICK); return; }
+  G.start(act, i, dice32()); G.clock = now(); G.season = i == 2 ? realSeason() : 0; note = ''; go(PLAY); play(T.T_START); if (G.mode == 2) say(L_("One day here is one real day.")); save();
+}
+function option(i) {
+  sel = i; play(T.T_OK); if (i == 0) { soundOn = !soundOn; HW.put('sound', soundOn); play(T.T_OK); } else if (i == 1) { bright = (bright + 1) % 3; HW.put('bright', bright); HW.light(bright); }
+  else if (i == 2) { tipsOn = !tipsOn; HW.put('tips', tipsOn); } else if (i == 3) { dutch = !dutch; HW.put('dutch', dutch); } else { go(back_); play(T.T_BACK); }
+}
+function goBack() { if (scr == BATTLE) { battleLeave(); return; } play(scr == PLAY ? T.T_MENU : T.T_BACK); if (scr == PLAY) { if (lesson) go(TITLE); else go(PAUSE); } else if (scr == CUTS || scr == PAUSE) go(PLAY); else if (scr == OPTS || scr == HELP) go(back_); else if (scr == PICK || scr == END || scr == SHELF || scr == GOALS) go(TITLE); else if (scr == VIEW) go(SHELF); else if (scr == LEVEL) go(PICK); }
+function shaken() { if (scr <= LEVEL || scr >= PAUSE || !G.pests) return; G.pests = 0; G.leaves *= .97; play(T.T_SHAKE); HW.buzz(60); say(L_("Shaken off!")); if (lesson == LS_APHIDS) lessonNext(); }
+function toSleep() { save(); if (scr == BATTLE) HW.air(false); play(T.T_SLEEP); asleep = true; if (HW.sleep) HW.sleep(); }
+function wake() { asleep = false; lastInput = millis(); if (!inGame() || G.dead || lesson) { go(TITLE); play(T.T_START); } else { if (scr != PLAY) go(PLAY); play(T.T_WAKE); } }
+function backKey() { if (asleep) return true; if (scr == TITLE) return false; goBack(); return true; }   // the phone's own back button
+
+// ---- pictures
+function menu(y, items, fn) { items.forEach((t, i) => { const x = 12, yy = y + i * 17, on = zone(x, yy - 1, W - 24, 17, () => fn(i), t) || (scr == LEVEL && i == sel && sel == 2); box(x, yy, W - 24, 15, on ? C(56, 92, 44) : PANEL); frame(x, yy, W - 24, 15, on ? LIME : C(96, 134, 86)); center(yy + 4, L_(t), on ? C(255, 255, 255) : INK); }); }
+function scales(x, y, g, ms) {
+  const l = clamp(g.lean() / .6, -1, 1), off = !g.balanced(), root = C(190, 130, 80), leaf = C(90, 200, 70); box(x, y, 50, 11, C(8, 16, 8)); frame(x, y, 50, 11, off ? C(255, 200, 70) : LIME);
+  for (let i = 0; i < 3; i++) box(x + 3 + i * 2, y + 3 + (i & 1), 1, 5 - (i & 1), root); box(x + 2, y + 2, 7, 1, root); box(x + 42, y + 3, 4, 4, leaf); px(x + 41, y + 5, leaf); px(x + 46, y + 3, leaf); px(x + 41, y + 7, C(140, 160, 90));
+  box(x + 11, y + 5, 28, 1, C(70, 90, 66)); box(x + 20, y + 4, 10, 3, C(36, 140, 44)); const m = x + 25 + int(l * 13); box(m - 1, y + 2, 3, 7, off && int(ms / 300) % 2 ? RED : C(255, 255, 255));
+}
+function tell(s, c) {
+  const l = []; while (s) { const n = cutAt(s, int((W - 8) / 6)); l.push(s.slice(0, n)); s = s.slice(n).trimStart(); }
+  dim(0, 15, W, l.length * 11 + 4); l.forEach((t, i) => text(5, 18 + i * 11, t, c));
+}
+function draw(ms) { zones = []; YO = 0; if (scr == HELP) drawGuide(ms); else if (scr == SHELF) drawShelf(ms); else if (scr == VIEW) drawView(ms); else if (scr == GOALS) drawGoals(ms); else if (scr == BATTLE) drawBattle(ms); else drawGame(ms); YO = 0; }
+function drawGame(ms) {
+  YO = MID;
+  const show = scr <= LEVEL || (scr == OPTS && back_ == TITLE), g = show ? P : G, YEL = C(255, 226, 120); let night = 0;
+  if (!show && G.mode == 2) { const c = calOf(now()), h = c.hh + c.mm / 60, up = 6.5 + 1.7 * cos((c.m - .5) / 12 * 6.283), dn = 19 - 2.4 * cos((c.m - .5) / 12 * 6.283); night = clamp(max(up - h, h - dn) + .5, 0, 1); }
+  const Lk = { night, heat: g.hot ? 1 : 0, sun: g.phase == JAR ? false : g.sun }, k = (Lk.sun ? 1 : .78) * (1 - night * .55); backdrop(g, Lk, ms, k);
+  if (g.phase == TREE && g.season == 3) for (let i = 0; i < 24; i++) { const t = int(ms / 40) + hash(i) % 150, y = t % (128 + UP + MID) - UP - MID; if (y > 14 - MID || y < -MID) px((hash(i * 3) + int(t / 9)) % W, y, C(240, 246, 255)); }
+  if (g.phase == JAR) jar(g, g.fridge ? .8 : .62, ms); else { cy_ = cos(yaw); sy_ = sin(yaw); showBuds = scr == PLAY && !show; moss(g, k); tree(g, k, ms); if (scr == CUTS) highlight(G, cutSel, ms); drawPull(ms); if (!show && (scr == PLAY || scr == CUTS)) zone(0, -MID, W, 172 + EX, tapTree, 'tree'); }
+  if (dropAt && ms - dropAt < 900) for (let i = 0; i < 22; i++) { const y = int(40 + hash(i * 5) % 60 + (ms - dropAt) * .11); if (y < SOIL + 4) box(CX - 34 + hash(i) % 68, y, 1, 4, C(130, 200, 255)); }
+  if (g.phase == TREE && g.season == 2 && g.sp().leaf != 2 && g.leaves > 1) for (let i = 0; i < 5; i++) { const t = int(ms / 24) + i * 997, y = 50 + t % 110, c = i & 1 ? g.sp().fallA : g.sp().fallB; box(CX - 45 + hash(i + int(t / 110) * 7) % 90 + 5 * sin(t * .08), y, 2, 2, C(c[0] * k, c[1] * k, c[2] * k)); }
+  if (scr == OPTS) {
+    YO = 0; dim(0, -UP, W, H + UP); dim(0, -UP, W, H + UP); YO = int(EX / 2); center(14, L_("Options"), LIME, 2);
+    menu(40, [soundOn ? "Sound: on" : "Sound: off", ["Light: low", "Light: middle", "Light: high"][bright], tipsOn ? "Tips: on" : "Tips: off", "Language: English", "Back"], option); if (sel == 2) wrap(6 + OX, 150, 21, L_("Tells you what your tree needs."), INK); return;
+  }
+  YO = EX; box(0, 172, W, 68 + BOT, PANEL); box(0, 171, W, 1, C(70, 100, 60)); YO = 0;
+  if (scr == TITLE) {
+    dim(0, 8, W, 30); center(12, "Tiny Tree", LIME, 2); const it = [], f = []; if (quicks) { it.push("Keep growing"); f.push(() => keepOn(1)); } if (reals) { it.push("My real tree"); f.push(() => keepOn(2)); }
+it.push("New tree"); f.push(() => { play(T.T_OK); go(PICK); }); const w = int(W / 2) - 4, y0 = 238 - it.length * 17 - 57; YO = EX; if (y0 < 172) box(0, y0 - 3, W, 175 - y0, PANEL); box(0, y0 - 4, W, 1, C(70, 100, 60)); menu(y0, it, i => f[i]());
+    [['plant', "Lesson", lessonStart], ['ok', "Guide", () => { play(T.T_OK); guideOpen(TITLE); }], ['shelf', "Shelf", () => { play(T.T_OK); go(SHELF); }], ['goal', "Goals", () => { play(T.T_OK); go(GOALS); }], ['heart', "Battle", () => { play(T.T_OK); battleOpen(); }], ['menu', "Options", () => { play(T.T_OK); back_ = TITLE; go(OPTS); }]].forEach((b, k) => btn(3 + k % 2 * (w + 2), y0 + it.length * 17 + (k >> 1) * 19, w, 18, ...b)); return;
+  }
+  if (scr == PICK) {
+    dim(0, 0, W, 14); center(4, L_("Pick your tree"), INK); backArrow(goBack); YO = EX; const s = SP[sel], turn = d => () => { sel = (sel + d + 6) % 6; showOff(sel); play(T_TREE[sel]); }; center(176, L_(s.name), LIME, 2); const open = isOpen(sel); center(195, open ? L_(s.good) : L_("First make a bonsai"), INK); center(206, open ? L_(s.bad) : F("of the %s", L_(SP[sel - 2].name)), open ? SOFT : YEL); if (!open) { YO = 0; dim(0, 14, W, MID + 157); const x = int(W / 2) - 13; YO = MID; icon(x, 80, 'lock', false, 3); YO = EX; }
+    btn(4, 218, 34, 20, 'left', '<', turn(-1), { text: '' }); btn(W - 38, 218, 34, 20, 'right', '>', turn(1), { text: '' }); if (!open) btn(41, 218, W - 82, 20, 'lock', "Locked", () => { play(T.T_NO); }); else btn(41, 218, W - 82, 20, 'ok', "This one", () => { act = sel; note = ''; go(LEVEL); play(T_TREE[act]); }); return;
+  }
+  if (scr == LEVEL) {
+    dim(0, 0, W, 14); center(4, L_("How hard?"), INK); backArrow(goBack); YO = EX; menu(174, ["Easy: with gardener", "Normal: only you", "Real time", "Back"], choose);
+    YO = MID; if (note) { dim(0, 60, W, 48); wrap(6 + OX, 64, 21, note, RED); } else if (sel == 2) { dim(0, 60, W, 37); center(64, L_("One day = one real day"), INK); center(75, L_("Even while it's off"), INK); center(86, L_("Tap again to start"), LIME); } else { dim(0, 60, W, 15); center(64, L_("The gardener helps you"), INK); } return;
+  }
+
+  dim(0, 0, W, 13); let b;
+  if (G.phase == JAR) b = F("Jar, day %d", int(G.day) + 1); else if (G.mode == 2) { const c = calOf(now()); b = F("Day %d  %02d:%02d", int(G.day) + 1, c.hh, c.mm); } else b = L_(SEASONS[G.season]) + ' ' + (int(G.day) % 30 + 1);
+  text(3, 3, b, INK);
+  if (G.phase == TREE) { b = Math.ceil(G.health) + '%'; let x = W - 3 - b.length * 6; const c = G.cause && !G.dead && int(ms / 300) % 2 ? C(255, 255, 255) : G.health < 40 ? RED : C(255, 110, 120); text(x, 3, b, c); x -= 9; box(x, 4, 3, 3, c); box(x + 4, 4, 3, 3, c); box(x, 6, 7, 2, c); box(x + 1, 8, 5, 1, c); box(x + 2, 9, 3, 1, c); px(x + 3, 10, c); }
+  else { b = F("%d seeds", G.seeds); text(W - 3 - b.length * 6, 3, b, INK); }
+  const tip = tipsOn && !lesson && scr == PLAY ? tipFor(G) : null, want = lesson ? lessonAct() : tip && int(ms / 1000) % 9 < 6 ? tip[1] : -1;
+  if (scr != END && scr != PAUSE) {
+    if (lesson) { tell(STEPS[lesson][dutch ? 1 : 0], YEL); if (lesson == LS_SCALE) scales(4, 70, G, ms); }
+    else if (note && ms - noteAt < 4200) tell(note, noteBad ? RED : YEL);
+    else if (G.phase == JAR) { const s = G.sp(), cold = G.warmDays >= s.warm && G.coldDays < s.cold;
+      const t = cold && !G.fridge ? "1. Needs winter first. Tap Fridge." : cold ? "1. Winter in the fridge. Keep the cloth damp." : G.fridge ? "2. Winter is over! Tap Warmth." : G.rootMm > 50 ? "Too long! Plant it now." : G.rootMm >= 10 ? "3. Ready! Tap Plant it." : G.rootMm > 0 ? "A root! Wait for 10 mm." : "2. Warm and dark. Wait for a root.";
+      tell(L_(t), (cold != G.fridge || G.rootMm >= 10) && int(ms / 400) % 2 ? LIME : YEL); }
+    else if (G.cause && !G.dead) tell(L_(["", "Starving! More light.", "Thirsty! Water me.", "Too wet! Stop water.", "Hungry! Feed me."][G.cause]), RED);
+    else if (scr == CUTS) tell(L_(cutSel < 0 ? "Tap a branch to cut" : "Cut this one? Tap Snip"), YEL);
+    else if (tip && int(ms / 1000) % 9 < 6) tell(L_(tip[1] == A_GROW ? "Grow: swipe from a green dot" : tip[0]), LIME);
+    else if (scr == PLAY && !G.dead && !tipsOn && Math.abs(G.lean()) > .35 && int(ms / 1000) % 14 < 4) tell(L_(G.lean() > 0 ? "Too many leaves!" : "Too many roots!"), YEL);
+    else if (!G.dead) scales(4, 16, G, ms);
+  }
+  if (scr == PAUSE) { YO = MID; dim(0, 30, W, 112); center(42, L_("Paused"), LIME, 2); menu(66, ["Keep growing", "How to play", "Options", "Save and stop"], i => { play(T.T_OK); if (i == 0) go(PLAY); else if (i == 1) guideOpen(PAUSE); else if (i == 2) { back_ = PAUSE; go(OPTS); } else { save(); go(TITLE); play(T.T_STOP); } }); YO = EX; if (G.phase == TREE) { const j = judge(G), q = [j.outline, j.balance, j.space, j.care].map(v => v * 100); center(176, L_("The judge looks:"), INK); marks(188, q, ms); center(213, L_(better(q, G)), LIME); } center(226, L_(G.sp().name) + ', ' + L_(MODES[G.mode]), SOFT); return; }
+  if (scr == END) { dim(0, 20, W, G.dead ? 58 : 74);
+    if (G.dead) { center(26, L_("Your tree died"), RED); wrap(6 + OX, 42, 21, L_(CAUSE[G.cause]), INK); YO = EX; center(180, F("It lived %d days.", int(G.day)), INK); }
+    else {
+      const j = judge(G), s = j.total, m = medalOf(s), q = [j.outline, j.balance, j.space, j.care].map(v => v * 100); center(24, "BONSAI!", LIME, 2); center(45, F("The judge says %d", s), INK); const n = L_(["No medal yet", "BRONZE", "SILVER", "GOLD"][m]); center(57, n, C(...(m ? MEDAL[m] : [200, 210, 190]))); if (m) { const x = int((W - n.length * 6) / 2); medal(x - 12, 58, m); medal(W - x + 4, 58, m); }
+      center(69, L_(shelfFull ? "Your shelf is full" : "On your shelf now"), SOFT); if (fresh_.length) { dim(0, 96, W, 14 + fresh_.length * 11); center(100, L_("Goals"), C(255, 226, 120)); fresh_.forEach((f, i) => { center(112 + i * 11, goalName(f), INK); }); }
+      YO = EX; marks(176, q, ms); center(201, L_(better(q, G)), INK);
+    }
+    YO = EX; if (G.dead) btn(12, 214, W - 24, 22, 'plant', "Start again", () => { play(T.T_OK); go(TITLE); }); else { const w = int(W / 2) - 5; btn(4, 215, w, 21, 'plant', "On", () => { play(T.T_OK); go(PLAY); say(L_("Keep growing!")); }); btn(int(W / 2) + 1, 215, w, 21, 'shelf', "Shelf", () => { play(T.T_OK); save(); shelfPage = 0; go(SHELF); }); } return; }
+  YO = EX;
+  if (G.phase == JAR) {
+    const s = G.sp(); gauge(3 + OX, 176, L_("Cloth"), G.cloth / 100, C(90, 170, 255), G.cloth < s.dry + 8, ms);
+    text(71 + OX, 176, G.warmDays < s.warm ? F("Warm %d%%", int(G.warmDays / s.warm * 100)) : G.coldDays < s.cold ? F("Cold %d%%", int(G.coldDays / s.cold * 100)) : G.rootMm > 0 ? F("Root %dmm", int(G.rootMm)) : F("Warmth %d%%", int(G.heat / s.warmth * 100)), G.rootMm >= 10 ? LIME : INK);
+    const cold = G.warmDays >= s.warm && G.coldDays < s.cold; grid(190, 23, [['water', "Mist", () => doAct(0), { blink: G.cloth < s.dry + 12 }], [G.fridge ? 'sun' : 'cold', G.fridge ? "Warmth" : "Fridge", () => doAct(1), { blink: cold != G.fridge }], ['plant', "Plant it", () => doAct(2), { faint: G.rootMm < 10, blink: G.rootMm >= 10 }], ['menu', "Menu", goBack]]); return; }
+  gauge(3 + OX, 175, L_("Sugar"), G.sugar / G.sugarCap(), C(255, 206, 60), G.sugar < 3, ms); gauge(70 + OX, 175, L_("Water"), G.water / 100, C(84, 168, 255), G.water < 18, ms); gauge(3 + OX, 186, L_("Food"), G.food / 100, C(190, 120, 235), G.food < 6, ms); gauge(70 + OX, 186, L_("Soil"), G.soil / 100, G.soil > 85 ? RED : C(120, 190, 220), G.soil < 25 || G.soil > 86, ms);
+  if (scr == CUTS) { btn(4, 204, int(W / 2) - 6, 26, 'cut', "Snip", snip, { faint: cutSel < 0, red: cutSel >= 0, blink: cutSel >= 0 }); btn(int(W / 2) + 2, 204, int(W / 2) - 6, 26, 'ok', "Done", goBack); return; }
+  if (lesson && lessonRead()) { center(204, L_("Tap to go on"), INK); if (int(ms / 500) % 2) icon(int(W / 2) - 9, 220, 'right', false, 2); YO = 0; if (ms - lessonAt > 400) zone(0, -UP, W, H + UP, lessonNext, 'go on'); return; }
+  const L = [], add = (a, pic, name, o = {}) => { if (allowed(a)) L.push([pic, name, () => doAct(a), { ...o, blink: a == want }]); };
+  add(A_WATER, 'water', "Water"); add(A_FEED, 'feed', "Feed", G.fertCd ? { faint: true, text: G.fertCd + ' d' } : {}); add(A_SUN, G.sun ? 'sun' : 'shade', G.sun ? "Sun" : "Shade"); add(A_PORES, G.pores ? 'open' : 'shut', G.pores ? "Open" : "Shut");
+  add(A_ENERGY, ['mix', 'roots', 'leaves', 'wood'][G.energy], ["Mix", "Roots", "Leaves", "Wood"][G.energy]); add(A_CUT, 'cut', "Cut"); add(A_SPEED, ['pause', 'x1', 'x2', 'x2'][G.speed], "Pause", G.speed ? { text: (1 << G.speed - 1) + 'x' } : {}); L.push(['menu', "Menu", goBack]);
+  grid(197, 20, L);
+}
+
+// ---- tree battle. On phones the messages go over the Wi-Fi instead of the stick's radio
+const [B_LOBBY, B_CHOOSE, B_MOVE, B_WAIT, B_SHOW, B_END] = Array(6).keys(), D = new Duel(), myId = (dice32() & 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0');
+let step_ = B_LOBBY, stepAt = 0, clock_ = 0, rivals = [], moveNow = 0, gPeak = 0, gSum = 0, gTurn = 0, gN = 0, power = 0, practice = false, counted = false, rang = false, mineG = new Game(), foeG = new Game(), hpA = 0, hpB = 0, oldA = 0, oldB = 0, dirt = 0, sentAt = 0, gyro = 0;
+const step = s => { step_ = s; stepAt = clock_; }, roots10 = g => int(clamp(g.roots * 10, 0, 100)), packFighter = g => Object.assign(packTree(g), { soil: 70, water: 90 });
+function makeTree(sp, seed, wood, leaves, roots, parts) {
+  const g = new Game(); g.start(sp, 1, seed); g.plantIt(); Object.assign(g, { season: 1, day: 45, wood, leaves, roots, health: 100, water: 90 });
+  for (let q = 0; q < 400 && g.live() < parts; q++) { const i = g.next() % g.n; if (g.seg[i].kids < 2 && g.seg[i].depth < 6) g.grow(i); g.sugar = 40; g.food = 90; } for (const s of g.seg) s.grown = 1; return g;
+}
+const strength = g => g && g.phase == TREE && !g.dead ? 1 + int(g.wood * 2 + g.leaves + g.roots * 3) : 0;
+let crew = [];
+function lobby(d = 0) {
+  crew = fighters(); practice = !crew.length; if (crew.length) { fighterAt = (fighterAt + d + crew.length) % crew.length; mineG = crew[fighterAt].g; } else mineG = makeTree(dice32() % 6, dice32(), 3.5, 8, 4, 11);
+  const r = practice ? roots10(mineG) : crew[fighterAt].r10, p = packFighter(mineG); D.begin(myId, p, r, dice32()); mineG = unpackTree(p); if (!d) rivals = []; sel = 0; counted = rang = false; step(B_LOBBY);
+}
+function battleOpen(id = 0) { back_ = TITLE; go(BATTLE); note = ''; HW.air(true); const l = fighters(); let best = -1; l.forEach((q, i) => { const s = id ? (q.id == id ? 1 : 0) : strength(q.g); if (s > best) { best = s; fighterAt = i; } }); lobby(); }
+function battleLeave() { HW.air(false); note = ''; go(TITLE); play(T.T_BACK); }
+function startShow() { foeG = unpackTree(D.foeTree); hpA = oldA = D.a.hp; hpB = oldB = D.b.hp; D.fresh = false; play(T.T_FIGHT); step(B_CHOOSE); }
+function versusBot() {
+  D.bot = D.want = true; const k = .85 + dice32() % 26 / 100, t = makeTree(dice32() % 6, dice32(), max(1.5, mineG.wood * k), max(3, mineG.leaves * k), max(1.5, D.myRoots / 10 * k), max(6, mineG.live())); t.season = dice32() % 3;
+  D.fight(packFighter(t), roots10(t), (dice32() | 1) >>> 0, millis()); startShow();
+}
+function battleMove(m) { if (step_ != B_CHOOSE) return; if (m == M_SPECIAL && D.a.charge < 3) { play(T.T_NO); return; } moveNow = m; gPeak = gSum = gTurn = 0; gN = 0; power = 0; play(m == M_BARK ? T.T_SHIELD : T.T_AIM); step(B_MOVE); }
+function rivalTap(i) { play(T.T_OK); if (i >= rivals.length) versusBot(); else if (D.want && D.foe == rivals[i].id) D.want = false; else D.challenge(rivals[i].id); }
+function battleTick(ms, dt) {
+  clock_ = ms; if (step_ != B_LOBBY) lastInput = ms;
+  for (const m of HW.hear()) { if (!duelOk(m) || m.from == myId) continue;
+    if (step_ == B_LOBBY) { let r = rivals.find(q => q.id == m.from); if (!r && rivals.length < 6) { rivals.push(r = { id: m.from }); play(T.T_RADIO); } if (r) { r.m = m; r.at = ms; if (m.to == myId && !m.fighting && !rang) { rang = true; play(T.T_CALL); HW.buzz(200); lastInput = ms; } } }
+    D.in(m, ms); }
+  if (step_ == B_LOBBY) for (let i = rivals.length - 1; i >= 0; i--) if (ms - rivals[i].at > 4000) { rivals.splice(i, 1); D.want = rang = false; }
+  if (!D.bot && ms - sentAt > (D.state == D_LOBBY ? 350 : 110)) { sentAt = ms; HW.shout(D.out()); }
+  if (step_ == B_LOBBY && D.state == D_FIGHT) startShow();
+  if (step_ == B_MOVE) {
+    gPeak = max(gPeak, gyro); gSum += gyro; gTurn += gyro * dt; gN++; const still = gSum / gN; power = int(clamp(moveNow == M_LEAF ? (gPeak - 100) / 6 : moveNow == M_BARK ? min((ms - stepAt) / 14, 105 - still * 1.6) : gTurn / 9, 0, 100));
+    if (ms - stepAt > (moveNow == M_SPECIAL ? 2000 : 1500)) { D.choose({ move: moveNow, power }); step(B_WAIT); }
+  }
+  if (step_ == B_CHOOSE && !D.bot && ms - stepAt > 25000) { D.choose({ move: M_BARK, power: 0 }); step(B_WAIT); }
+  D.tick(ms, dice32()); if (D.fresh && step_ == B_WAIT) { D.fresh = false; step(B_SHOW); dirt = 0; }
+  if (step_ == B_SHOW) {
+    const t = ms - stepAt, snd = o => { play(o.c.move == M_BARK ? T.T_SHIELD : o.c.move == M_SPECIAL ? T.T_BOOM : o.crit ? T.T_CRIT : T.T_SWISH); };
+    if (dirt == 0) { dirt = 1; snd(D.oa); } if (dirt == 1 && t > 1200) { dirt = 2; snd(D.ob); if (D.ob.dmg) HW.buzz(80); }
+    if (t > 700) hpB += (clamp(oldB - D.oa.dmg, 0, D.b.maxhp) - hpB) * min(1, dt * 8); if (t > 1900) { hpA += (D.a.hp - hpA) * min(1, dt * 8); hpB += (D.b.hp - hpB) * min(1, dt * 8); }
+    if (t > 2700) { hpA = oldA = D.a.hp; hpB = oldB = D.b.hp; step(D.state == D_FIGHT ? B_CHOOSE : B_END); }
+  }
+  if (D.state == D_GONE && step_ != B_END && step_ != B_SHOW) step(B_END);
+  if (step_ == B_END && !counted) { counted = true; const r = D.state == D_GONE ? 0 : D.result(); if (r > 0) goalDone(GOALS_.find(q => q[0] == 'fight')); play(r > 0 ? T.T_WIN : r < 0 ? T.T_DIE : T.T_NO); if (!D.bot && r && !testing) { if (r > 0) HW.put('wins', ++wins); else HW.put('losses', ++losses); } }
+}
+function smallTree(g, x, y, size, ms, turn, shake) {
+  const o = [CX, SOIL, fit, zoom, yaw]; CX = x + (shake ? int(ms / 40) % 3 * 2 - 2 : 0); SOIL = y; fit = size; yaw = turn; cy_ = cos(yaw); sy_ = sin(yaw); const [ext, top] = reach(g);
+  zoom = clamp(min(58 / (ext * 150), 108 / (top * 150)), .62, 1) * fit; pot(g, 1); moss(g, 1); tree(g, 1, ms); [CX, SOIL, fit, zoom, yaw] = o;
+}
+function hpBar(x, y, n, hp, mx, charge, burn) {
+  dim(x - 2, y - 2, 64, 30); text(x, y, n, INK); let w = clamp(int(58 * hp / mx), 0, 58); if (hp > 0 && !w) w = 1; box(x, y + 10, 60, 6, C(10, 14, 10)); box(x + 1, y + 11, w, 4, hp * 4 < mx ? RED : hp * 2 < mx ? C(255, 200, 70) : LIME);
+  text(x, y + 18, String(Math.ceil(hp)), INK); for (let i = 0; i < 3; i++) box(x + 38 + i * 8, y + 20, 6, 4, i < charge ? C(255, 214, 80) : C(50, 56, 44)); if (burn) text(x + 24, y + 18, "*", C(255, 140, 40));
+}
+function flying(x0, y0, x1, y1, o, sp, t) {
+  if (o.c.move == M_BARK) { const r = 20 + int(t / 90) % 4; for (let a = 0; a < 80; a++) { const q = a * .0785; box(x0 + r * 1.3 * cos(q), y0 - 8 + r * sin(q), 2, 2, C(150, 220, 255)); } return; }
+  const s = o.c.move == M_SPECIAL, n = s ? 34 : 10 + int(o.c.power / 8), k = SP[sp];
+  for (let i = 0; i < n; i++) { const a = (t - hash(i * 3) % 350) / 520; if (a < 0 || a > 1) continue; const x = int(x0 + (x1 - x0) * a + hash(i) % 26 - 13), y = int(y0 + (y1 - y0) * a - sin(a * 3.14) * 24 + hash(i + 9) % 26 - 13);
+    const c = !s ? C(k.summer[0] + i % 3 * 20, k.summer[1] + i % 3 * 20, k.summer[2]) : [C(150, 110, 70), C(255, 90 + i % 4 * 40, 30), C(150, 96, 40), C(60, 150, 80), C(240, 236, 220), C(255, 170, 210)][sp];
+    if (s && sp == 2) box(x, y, 4, 5, c); else if (s && sp == 3) box(x, y, 1, 5, c); else if (s && (sp == 4 || sp == 0)) box(x, y, 6, 2, c); else { box(x, y, 3, 2, c); px(x + 1, y - 1, c); } }
+}
+const nameOf = (sp, id) => L_(SP[sp].name) + ' ' + id.slice(-2), line = (o, sp) => o.c.move == M_BARK ? F("Bark shield, +%d", o.heal) : `${L_(o.c.move == M_SPECIAL ? SPECIAL[sp] : "Leaves")} -${o.dmg}${o.crit ? "!!" : ""}`;
+const bg = new Game();
+function drawBattle(ms) {
+  YO = MID; backdrop(bg, { night: 0, heat: 0, sun: true }, ms, 1); YO = EX; box(0, 172, W, 68 + BOT, PANEL); box(0, 171, W, 1, C(70, 100, 60)); YO = 0; const YEL = C(255, 226, 120), GLD = C(255, 214, 80);
+  if (step_ == B_LOBBY) {
+    dim(0, 0, W, 14); center(4, L_("Tree battle"), LIME); YO = int(EX * .7); smallTree(mineG, int(W / 2), 84, .62, ms, ms * .0004, 0); const f = fighterOf(D.myTree, D.myRoots, 1);
+    YO = EX; dim(0, 112, W, 60); center(115, F("HP %d  Hit %d  Armor %d", f.maxhp, f.dmg, f.armor), INK); center(127, F("Special: %s", L_(SPECIAL[mineG.species])), GLD); center(138, L_(SPECIAL_WHAT[mineG.species]), SOFT);
+    center(150, practice ? L_("Practice tree. Grow") : F("Won %d  Lost %d", wins, losses), practice ? YEL : INK); if (!practice) { YO = 0; dim(0, 16, W, 18); center(21, crew[fighterAt].name, YEL); if (crew.length > 1) { const turn = d => () => { play(T.T_TICK); lobby(d); }; icon(6, 21, 'left', zone(0, 15, 40, 60, turn(-1), 'prev tree')); icon(W - 15, 21, 'right', zone(W - 40, 15, 40, 60, turn(1), 'next tree')); } YO = EX; } center(161, L_(practice ? "your own, it's better" : inBalance(D.myTree, D.myRoots) ? "Balanced: faster trick" : "Not in balance"), practice ? YEL : LIME);
+    const n = rivals.length, pages = n > 3 ? Math.ceil((n + 1) / 3) : 1; sel %= pages; const rows = []; for (let i = pages > 1 ? sel * 3 : 0; i <= n && rows.length < (pages > 1 ? 3 : 4); i++) rows.push(i); if (pages > 1) rows.push(-1);
+    rows.forEach((i, k) => { const y = 174 + k * 17, r = rivals[i], calls = r && r.m.to == myId, on = zone(6, y - 1, W - 12, 17, () => { if (i < 0) { sel++; play(T.T_TICK); } else rivalTap(i); }, i < 0 ? 'More' : i == n ? 'The computer' : 'rival'); box(6, y, W - 12, 15, on ? C(56, 92, 44) : PANEL); frame(6, y, W - 12, 15, calls && int(ms / 250) % 2 ? RED : on ? LIME : C(96, 134, 86));
+      center(y + 4, i < 0 ? L_("More") : i == n ? L_("The computer") : nameOf(r.m.tree.species, r.id) + (D.want && D.foe == r.id ? L_(" asked") : calls ? L_(" calls!") : ''), INK); });
+    if (!n && HW.canAir) { center(200, L_("Same Wi-Fi? Friends"), SOFT); center(211, L_("show up by themselves"), SOFT); } YO = 0; backArrow(battleLeave); return;
+  }
+  const t = ms - stepAt, show = step_ == B_SHOW, fx = W - 37, fy = 88, mx = 36, my = 150, hurtB = show && t > 550 && t < 950 && D.oa.dmg, hurtA = show && t > 1750 && t < 2150 && D.ob.dmg;
+  YO = MID; box(W - 77, fy + 12, 77, 5, C(150, 104, 62)); box(W - 77, fy + 17, 77, 2, C(84, 54, 32)); box(W - 69, fy + 19, 4, 7, C(84, 54, 32)); box(W - 10, fy + 19, 4, 7, C(84, 54, 32));
+  if (!(step_ == B_END && D.state == D_OVER && D.result() > 0 && int(ms / 90) % 2)) smallTree(foeG, fx, fy, .5, ms, 2.4, hurtB); smallTree(mineG, mx, my, .55, ms, .6, hurtA);
+  if (show && t < 1000) flying(mx, my - 30, fx, fy - 24, D.oa, D.a.sp, t); if (show && t >= 1200 && t < 2200) flying(fx, fy - 24, mx, my - 30, D.ob, D.b.sp, t - 1200);
+  YO = 0; dim(0, 0, W, 14); backArrow(battleLeave); text(16, 4, F("Round %d", min(D.round, 40) - (show || step_ == B_END ? 1 : 0)), INK); const n = D.bot ? L_("Computer") : nameOf(D.b.sp, D.foe);
+  YO = MID; hpBar(5, 19, D.bot ? L_(SP[D.b.sp].name) : n, hpB, D.b.maxhp, D.b.charge, D.b.burn); hpBar(W - 63, 142, L_("You"), hpA, D.a.maxhp, D.a.charge, D.a.burn);
+  if (hurtB) text(fx - 10, fy - 40 - int((t - 550) / 40), '-' + D.oa.dmg, D.oa.crit ? C(255, 220, 60) : C(255, 255, 255), 2); if (hurtA) text(mx - 10, my - 44 - int((t - 1750) / 40), '-' + D.ob.dmg, RED, 2);
+  YO = EX;
+  if (step_ == B_CHOOSE) {
+    const ready = D.a.charge >= 3, row = (y, m, pic, t, c, col) => { const on = zone(4, y - 1, W - 8, 18, () => battleMove(m), t); box(4, y, W - 8, 16, on ? C(76, 124, 60) : c); icon(9, y + 4, pic); text(24, y + 5, t, col); };
+    row(175, M_LEAF, 'leaves', L_("M5 Leaves: swing").slice(3), C(30, 60, 28), INK); row(193, M_BARK, 'wood', L_("B  Bark: hold still").slice(3), C(56, 42, 28), INK); row(211, M_SPECIAL, 'heat', L_(SPECIAL[D.a.sp]), ready ? C(110, 80, 16) : C(24, 28, 24), ready ? C(255, 224, 110) : SOFT);
+    if (ready && int(ms / 300) % 2) frame(4, 211, W - 8, 16, GLD); center(231, L_(ready ? "Tap your move" : "Charging..."), SOFT);
+  } else if (step_ == B_MOVE) { center(178, L_(moveNow == M_LEAF ? "SWING!" : moveNow == M_BARK ? "STILL..." : "SHAKE!"), moveNow == M_SPECIAL ? GLD : LIME, 2); box(8, 202, W - 16, 12, C(8, 12, 8)); box(9, 203, int((W - 18) * power / 100), 10, power > 75 ? GLD : LIME); center(220, F("Power %d", power), INK); }
+  else if (step_ == B_WAIT) { center(190, L_("Waiting for"), INK); center(203, n, LIME); }
+  else if (show) {
+    text(5, 177, L_("You:"), LIME); text(5, 188, line(D.oa, D.a.sp), INK); if (t > 1200) { text(5, 203, n + ':', RED); text(5, 214, line(D.ob, D.b.sp), INK); }
+    if (t > 1900) { if (D.oa.thorns) text(5, 228, F("Their bark hurts: -%d", D.oa.thorns), SOFT); else if (D.ob.thorns) text(5, 228, F("Your bark hurts: -%d", D.ob.thorns), SOFT); else if (D.oa.burned) text(5, 228, L_("You burn: -4"), C(255, 140, 40)); else if (D.ob.burned) text(5, 228, L_("They burn: -4"), C(255, 140, 40)); }
+  } else { const r = D.state == D_GONE ? -9 : D.result(); center(177, L_(r == -9 ? "They left" : r > 0 ? "YOU WIN!" : r < 0 ? "You lost" : "A draw!"), r > 0 ? GLD : r < 0 ? RED : INK, 2); center(200, D.bot ? L_("Now try a friend!") : F("Won %d  Lost %d", wins, losses), INK); center(212, L_("Your tree is fine"), SOFT); if (t > 1500) { const w = int(W / 2) - 6; btn(4, 221, w, 18, 'ok', "Again", () => { play(T.T_OK); lobby(); }); btn(int(W / 2) + 2, 221, w, 18, 'left', "Stop", battleLeave); } }
+}
+
+// ---- one step of the clock, about 30 times a second like the stick
+let goalAt = 0, whirl = 0, prev = 0, slowAt = 0, shook = false;
+function begin() { shelfLoad(); dutch = HW.get('dutch') != 'false'; soundOn = HW.get('sound') != 'false'; tipsOn = HW.get('tips') != 'false'; bright = HW.get('bright') == null ? 2 : +HW.get('bright') % 3; wins = +HW.get('wins') || 0; losses = +HW.get('losses') || 0; HW.light(bright); prev = millis(); go(TITLE); }
+function tickGame() {
+  const ms = millis(), dt = min(.2, (ms - prev) / 1000), mo = HW.motion(); prev = ms; if (asleep) { fb.fill(0); return; }
+  gyro = mo.gyro; if (scr == BATTLE) battleTick(ms, dt); if (mo.jolt > .55) { if (!shook) shaken(); shook = true; lastInput = ms; } else if (mo.jolt < .2) shook = false;
+  if (scr >= PLAY && scr < PAUSE && !G.dead) {
+    if (lesson) lessonTick(dt); else if (G.phase == JAR) G.jar(dt * 2.6);
+    else if (G.mode == 2) { if (ms - slowAt > 1000) { slowAt = ms; const t = now(); if (t > G.clock) { const away = (t - G.clock) / 86400; G.run(away, realSeason()); G.clock = t; if (away > .2 && !G.dead) say(away < 1.5 ? F("You were away %d hours.", int(away * 24)) : F("You were away %d days.", int(away))); } } }
+    else if (scr == PLAY && G.speed) G.run(dt / 2.6 * (1 << G.speed - 1), 0); else if (scr == CUTS) G.run(dt / 5.2, 0);
+    notes();
+  }
+  if (tipsOn && scr == PLAY && !lesson && G.phase == TREE) G.used |= U_TIPS;
+  if (G.won && scr == PLAY && !lesson && ms - goalAt > 2000) { goalAt = ms; fresh_ = []; checkGoals(); if (fresh_.length) { say(fresh_[0].tree ? goalName(fresh_[0]) : F("Goal: %s", goalName(fresh_[0]))); play(T.T_WIN); save(); } }
+  if (ms - lastSave > 45000 && inGame()) save();
+  if (pull) whirl = 0; else if (mo.held) { spin += mo.drag; whirl = whirl * .5 + clamp(mo.drag, -.5, .5) * .5; } else { spin += whirl; whirl *= Math.pow(.42, dt); if (Math.abs(whirl) < .0004) whirl = 0; }   // a heavy pot: let go and it turns on, slower and slower
+  if (!pull) { if (scr != CUTS) spin += dt * .12; tilt0 += (mo.x * 1.6 - tilt0) * .15; } yaw = spin + tilt0 * 1.4;
+  draw(ms); if (ms - lastInput > (inGame() && G.mode != 2 ? 300000 : 90000)) toSleep();
+}
+const alarm = () => !asleep && scr >= PLAY && scr < PAUSE && (G.cause || G.pests) && int(millis() / 120) % 8 == 0;   // the little red light
+// Touch: everything you can see can be tapped. Each picture leaves a list of zones behind; a tap runs the topmost zone it hits.
+let zones = [], finger = null, hotIcon = '';
+const inside = (z, p) => p && p.x >= z[0] && p.x < z[0] + z[2] && p.y >= z[1] && p.y < z[1] + z[3];
+function zone(x, y, w, h, fn, name = '') { const z = [x, y + YO, w, h, fn, name]; zones.push(z); return inside(z, finger); }
+function tapped(x, y) { lastInput = millis(); if (asleep) { wake(); return; } for (let i = zones.length - 1; i >= 0; i--) if (inside(zones[i], { x, y })) { zones[i][4](x, y); return; } }
+const INKS = { b: [84, 168, 255], w: [240, 244, 250], g: [96, 200, 74], k: [16, 40, 16], y: [255, 214, 70], r: [240, 90, 70], n: [150, 100, 60], o: [206, 160, 104], p: [190, 120, 235], s: [120, 134, 150] };
+const ICON = {
+  water: ["....b....", "....b....", "...bbb...", "..bbbbb..", "..bwbbb..", "..bwbbb..", "..bbbbb..", "...bbb..."], feed: ["..p.p.p..", "...ppp...", "..ppppp..", ".ppwwwpp.", ".pwpppwp.", ".ppwwwpp.", ".ppppppp.", "..ppppp.."],
+  sun: ["....y....", ".y.yyy.y.", "..yyyyy..", "y.yyyyy.y", "..yyyyy..", ".y.yyy.y.", "....y....", "........."], shade: ["...yy....", "..ywww...", "..wwwww..", ".wwwwwww.", "wwwwwwwww", "wwwwwwwww", ".sssssss.", "........."],
+  cut: ["w.......w", ".w.....w.", "..w...w..", "...www...", "....w....", ".rr...rr.", "r..r.r..r", ".rr...rr."], open: ["...ggg...", "..ggggg..", ".ggkkkgg.", "ggkkkkkgg", "ggkkkkkgg", ".ggkkkgg.", "..ggggg..", "...ggg..."], shut: ["...ggg...", "..ggggg..", ".ggggggg.", "ggggggggg", "gkkkkkkkg", ".ggggggg.", "..ggggg..", "...ggg..."],
+  mix: ["...gg....", "..gggg...", "...gg....", "....o....", "..ooooo..", "....n....", "...n.n...", "..n...n.."], roots: ["....n....", "....n....", "...nnn...", "..n.n.n..", ".n..n..n.", ".n..n..n.", "n..n.n..n", "n..n.n..n"], leaves: ["......gg.", "....gggg.", "..gggggg.", ".ggggggg.", ".gggggg..", ".ggggg...", ".ngg.....", "n........"], wood: ["..nnnnn..", ".nooooon.", "noonnnoon", "nononnoon", "noonnooon", "nooooooon", ".nooooon.", "..nnnnn.."],
+  pause: ["..ww.ww..", "..ww.ww..", "..ww.ww..", "..ww.ww..", "..ww.ww..", "..ww.ww..", "..ww.ww..", "........."], x1: ["...w.....", "...ww....", "...www...", "...wwww..", "...www...", "...ww....", "...w.....", "........."], x2: ["w...w....", "ww..ww...", "www.www..", "wwwwwwww.", "www.www..", "ww..ww...", "w...w....", "........."],
+  menu: [".........", "wwwwwwwww", ".........", "wwwwwwwww", ".........", "wwwwwwwww", ".........", "........."], cold: ["....w....", "..w.w.w..", "...www...", ".wwwwwww.", "...www...", "..w.w.w..", "....w....", "........."], plant: ["gg.....gg", ".ggg.ggg.", "..ggggg..", "....g....", "....g....", ".nnnnnnn.", "..nnnnn..", "..nnnnn.."],
+  left: ["....w....", "...ww....", "..www....", ".wwww....", "..www....", "...ww....", "....w....", "........."], right: ["....w....", "....ww...", "....www..", "....wwww.", "....www..", "....ww...", "....w....", "........."], ok: [".........", "........g", ".......gg", "g.....gg.", "gg...gg..", ".gg.gg...", "..ggg....", "...g....."],
+  fall: ["......rr.", "....rryr.", "..rryrr..", ".rryrrrr.", ".ryrrrr..", ".rrrrr...", ".nrr.....", "n........"], pen: [".......ww", "......yyw", ".....yyy.", "....yyy..", "...yyy...", "..oyy....", "..oo.....", ".s......."], lock: ["...www...", "..w...w..", "..w...w..", ".yyyyyyy.", ".yyy.yyy.", ".yyy.yyy.", ".yyyyyyy.", "........."], shelf: [".gg...gg.", "ggg..gggg", ".n....nn.", "ooooooooo", ".........", ".gg..ggg.", "..n...n..", "ooooooooo"], goal: ["k..rrrrr.", "s.rrrrrr.", "s.rrrrr..", "s.rrrrrr.", "s........", "s........", "s........", "sss......"], bug: ["y.......y", ".y.yyy.y.", "..yyyyy..", "yyykykyyy", "..yyyyy..", "yyyyyyyyy", "..yyyyy..", ".y.yyy.y."], heat: ["...r.....", "...rr....", "..rrr.r..", ".rryrrr..", ".ryyyrr..", ".ryyyyr..", ".rryyrr..", "..rrrr..."], dot: [".........", "....g....", "...ggg...", "..ggggg..", "...ggg...", "....g....", ".........", "........."], heart: [".rr...rr.", "rrrr.rrrr", "rrrrrrrrr", "rrrrrrrrr", ".rrrrrrr.", "..rrrrr..", "...rrr...", "....r...."], leaf2: ["......gg.", "....gggg.", "..gggggg.", ".ggggggg.", ".gggggg..", ".ggggg...", ".ngg.....", "n........"]
+};
+function icon(x, y, n, faint = false, k = 1) { ICON[n].forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] != '.') { const c = INKS[r[i]], f = faint ? .4 : 1, q = C(c[0] * f, c[1] * f, c[2] * f); if (k == 1) px(x + i, y + j, q); else box(x + i * k, y + j * k, k, k, q); } }); }
+// a button: wide ones have the picture beside the word, small ones above it
+function btn(x, y, w, h, pic, name, fn, o = {}) {
+  const t = o.text ?? L_(name), press = zone(x, y, w, h, fn, name), lit = o.blink && int(millis() / 350) % 2; box(x, y, w, h, press ? C(76, 124, 60) : lit ? C(52, 84, 40) : C(24, 42, 22)); frame(x, y, w, h, press || o.blink ? lit || press ? C(255, 255, 255) : LIME : o.red ? RED : C(70, 98, 62));
+  const col = o.faint ? SOFT : INK, tw = t.length * 6 - 1;
+  if (!t) { icon(x + int((w - 9) / 2), y + int((h - 7) / 2), pic, o.faint); return; }
+  if (!pic || (w >= tw + 16 && !o.stack)) { const s = tw + (pic ? 13 : 0), a = x + int((w - s) / 2); if (pic) icon(a, y + int((h - 8) / 2), pic, o.faint); text(a + (pic ? 13 : 0), y + int((h - 7) / 2), t, col); return; }
+  icon(x + int((w - 9) / 2), y + 2, pic, o.faint); const n = min(t.length, int((w + 2) / 6)); text(x + int((w - n * 6 + 1) / 2), y + 11, t.slice(0, n), col); if (n < t.length) tooWide = t;
+}
+function grid(y, h, list) { const n = list.length, cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, w = int((W - 2 - (cols - 1)) / cols), x0 = int((W - w * cols - cols + 1) / 2); list.forEach((b, i) => btn(x0 + i % cols * (w + 1), y + int(i / cols) * (h + 1), w, h, b[0], b[1], b[2], { ...b[3], stack: cols == 4 })); }
+function backArrow(fn) { const p = zone(0, -UP, 32, 22 + UP, fn, 'Back'); icon(2, 3, 'left', p); }
+
+// the nearest green dot or branch to a finger. draw.js keeps where they are in the picture
+function nearest(x, y, far, ok, where) { let best = -1, bd = far * far; for (let i = 0; i < G.n; i++) if (G.seg[i].alive && spots[i] && ok(i)) { const d = where(spots[i], x, y - MID); if (d < bd) { bd = d; best = i; } } return best; }
+const toDot = (s, x, y) => (s[2] - x) ** 2 + (s[3] - y) ** 2, toLimb = (s, x, y) => { const dx = s[2] - s[0], dy = s[3] - s[1], t = clamp(((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return (s[0] + dx * t - x) ** 2 + (s[1] + dy * t - y) ** 2; };
+const isDot = i => G.isBud(i) && G.seg[i].grown >= 1;
+function growAt(i, way) {
+  const w = G.cantGrow(i), cost = Math.ceil(G.cost(i)); if (lesson && lesson != LS_BUDS) { play(T.T_NO); return; }
+  if (!w) { G.grow(i, way); play(T.T_GROW); HW.buzz(15); say(F("New branch! -%d sugar", cost)); save(); return; }
+  play(T.T_NO); say(F(w == 4 ? "Trunk too weak. Grow wood." : w == 5 ? "Needs %d sugar." : w == 6 ? "Needs plant food." : w == 3 ? "Asleep till spring." : "Still growing...", cost));
+}
+// a swipe that starts on a green dot pulls a branch out of it, that way. The pot stands still meanwhile
+let pull = null;
+function pullStart(x, y) { if (asleep || scr != PLAY || G.phase != TREE || G.dead || (lesson && lesson != LS_BUDS) || y > 172 + EX) return false; const i = nearest(x, y, 9, i => !G.cantGrow(i), toDot); if (i < 0) return false; pull = { i, x0: x, y0: y, x, y, far: false }; return true; }
+function pullMove(x, y) { if (pull) { pull.x = x; pull.y = y; if (Math.hypot(x - pull.x0, y - pull.y0) > 7) pull.far = true; } }
+function pullWay() { const u = pull.x - pull.x0, v = pull.y0 - pull.y, l = Math.hypot(u, v); return l > 7 ? [u / l * cos(yaw), v / l, u / l * sin(yaw)] : null; }   // across the picture, as you look at it now
+function pullEnd() { const p = pull, way = p && pullWay(); pull = null; if (!p) return; lastInput = millis(); if (!p.far) tapped(p.x0, p.y0); else if (way) growAt(p.i, way); }   // pulled out and back again: never mind
+function drawPull(ms) {
+  if (!pull || !spots[pull.i]) return; const s = spots[pull.i], u = pull.x - pull.x0, v = pull.y - pull.y0, l = Math.hypot(u, v); if (l <= 7) return; const n = 150 * zoom * .15 * Math.pow(.85, G.seg[pull.i].depth + 1), a = u / l, b = v / l;
+  for (let t = n + 3; t < max(l, n + 16); t += 4) box(s[2] + a * t, s[3] + b * t, 2, 2, C(255, 255, 255)); for (let t = 0; t <= n; t++) box(s[2] + a * t - 1, s[3] + b * t - 1, 3, 3, int(ms / 150) % 2 ? C(200, 255, 150) : C(150, 255, 80)); ell(s[2] + a * n, s[3] + b * n, 4, 3, 130, 230, 90, .5);
+}
+function tapTree(x, y) {
+  if (G.dead || G.phase != TREE) return;
+  if (scr == CUTS) { const i = nearest(x, y, 11, i => i > 0, toLimb); if (i >= 0) { cutSel = i; play(T.T_AIM); } return; }
+  let i = nearest(x, y, 11, i => !G.cantGrow(i), toDot); if (i < 0) i = nearest(x, y, 13, isDot, toDot); if (i >= 0) growAt(i);
+}
+
+// ---- the picture guide
+const GUIDE = [   // title, picture, [icon, English, Dutch]...
+  ["Your goal", "tree", ["plant", "Grow a seed into a bonsai.", "Laat een zaadje een bonsai worden."], ["ok", "15 branches, 5 wood, 10 leaves, 1 year old.", "15 takken, 5 hout, 10 blad, 1 jaar oud."], ["heart", "Is the heart 0? Then your tree dies.", "Hartje op 0? Dan gaat je boom dood."]],
+  ["The seed", "jar", ["cold", "First winter: into the fridge.", "Eerst winter: in de koelkast."], ["sun", "Then warmth, until you see a root.", "Dan warmte, tot je een wortel ziet."], ["plant", "Root of 10 mm? Plant it!", "Wortel van 10 mm? Planten!"]],
+  ["Water and food", "dry", ["water", "Soil bar low? Give water.", "Is Grond laag? Geef water."], ["water", "Too much? The roots rot.", "Te veel? Dan rotten de wortels."], ["feed", "Food bar low? Feed the soil.", "Is Eten laag? Geef voeding."]],
+  ["Sugar", "tree", ["sun", "Leaves make sugar from sun, water and air. Your tree grows on it.", "Blad maakt suiker van zon, water en lucht. Daar groeit je boom van."], ["shade", "Very hot? Put the pot in the shade.", "Heel heet? Zet de pot in de schaduw."], ["shut", "Pores shut: saves water, but makes little sugar.", "Poren dicht: spaart water, maar geeft weinig suiker."]],
+  ["Branches", "buds", ["dot", "Swipe from a green dot: the branch grows that way.", "Veeg vanaf een groene stip: de tak groeit die kant op."], ["wood", "No room? A thicker trunk holds more.", "Lukt het niet? Een dikke stam draagt meer."], ["cut", "Scissors: tap a branch, then snip.", "Schaar: tik op een tak en knip."]],
+  ["Share the sugar", "tree", ["roots", "Roots drink water and food.", "Wortels drinken water en eten."], ["leaves", "Leaves make sugar.", "Bladeren maken suiker."], ["wood", "Wood makes the trunk thick.", "Hout maakt de stam dik."], ["mix", "Mix: a bit of everything.", "Mix: van alles wat."]],
+  ["Balance", "scale", ["ok", "White in the green: roots and leaves match. Grows fast!", "Wit in het groen: wortels en blad passen bij elkaar. Groeit snel!"], ["leaves", "Too many leaves: thirsty.", "Te veel blad: dorst."], ["roots", "Too many roots: slow.", "Te veel wortels: traag."]],
+  ["Seasons", "season", ["leaves", "Spring: grow! Summer: mind the water.", "Lente: groeien! Zomer: let op water."], ["fall", "Autumn: save sugar.", "Herfst: spaar suiker."], ["cold", "Winter: your tree sleeps.", "Winter: je boom slaapt."]],
+  ["Danger!", "bugs", ["bug", "Aphids eat your leaves. Shake the phone!", "Luizen eten je blad. Schud je telefoon!"], ["heat", "Heatwave: shade, or pores shut.", "Hittegolf: schaduw, of poren dicht."], ["water", "Red bar? Help fast!", "Rood balkje? Help snel!"]],
+  ["Tree battle", "tree", ["heart", "Roots = health. Leaves = hit. Wood = armor.", "Wortels = leven. Blad = slag. Hout = bast."], ["leaves", "Swing the phone: leaves fly.", "Zwaai je telefoon: blad vliegt."], ["wood", "Hold still: bark shield.", "Hou stil: schild van bast."], ["ok", "Any tree on your shelf can fight. It never gets hurt.", "Elke boom op je plank kan vechten. Hij blijft heel."]],
+  ["The judge", "tree", ["ok", "Half your points: good care.", "De helft van je punten: goed zorgen."], ["plant", "The rest is shape: wide below, narrow on top.", "De rest is vorm: breed onder, smal boven."], ["mix", "The same on every side, with space between branches.", "Aan elke kant evenveel, met ruimte tussen de takken."]],
+  ["Shelf and goals", "tree", ["shelf", "Finished trees go on your shelf. They open new trees.", "Bomen die klaar zijn, komen op je plank. Zo krijg je nieuwe soorten."], ["pen", "Give them a name.", "Geef ze een naam."], ["goal", "Try the goals: can you do all 12?", "Probeer de doelen: haal jij ze alle 12?"]]
+];
+const GUIDE_NL = { "Your goal": "Je doel", "The seed": "Het zaadje", "Water and food": "Water en eten", "Sugar": "Suiker", "Branches": "Takken", "Share the sugar": "Suiker delen", "Balance": "Balans", "Seasons": "Seizoenen", "Danger!": "Gevaar!", "Tree battle": "Boomgevecht", "The judge": "De jury", "Shelf and goals": "Plank en doelen" };
+let page = 0, pageG = null;
+function guideOpen(from) { back_ = from; page = 0; go(HELP); guidePage(0); }
+function guidePage(d) {
+  page = (page + d + GUIDE.length) % GUIDE.length; const kind = GUIDE[page][1], g = pageG = new Game(), sp = page == 0 ? 1 : page == 9 ? 4 : page % 3 == 0 ? 0 : 5;
+  if (kind == 'jar') { g.start(0, 1, 9); Object.assign(g, { cloth: 70, rootMm: 14, fridge: false }); return; }
+  const small = kind == 'buds' || kind == 'dry'; g.start(sp, 1, 77 + page * 31); g.plantIt(); Object.assign(g, { wood: small ? 2.6 : 6, leaves: kind == 'scale' ? 17 : small ? 4 : 12, roots: 5, water: 90, soil: kind == 'dry' ? 6 : 65, day: sp == 1 ? 85 : 45, season: sp == 1 ? 2 : 1 });
+  for (let q = 0; q < 400 && g.live() < (small ? 5 : 17); q++) { const i = g.next() % g.n; if (g.seg[i].kids < 2 && g.seg[i].depth < 6) g.grow(i); g.sugar = 40; g.food = 90; } for (const s of g.seg) s.grown = 1; if (kind == 'bugs') g.pests = 5;
+}
+function drawGuide(ms) {
+  const [title, kind, ...rows] = GUIDE[page], g = pageG; if (kind == 'season') { g.season = int(ms / 2500) % 4; g.day = g.season * 30 + 18; } if (kind == 'scale') g.leaves = 11 + 9 * sin(ms * .0009);
+  const jar_ = g.phase == JAR, k = jar_ ? .62 : 1; YO = MID; showBuds = kind == 'buds'; backdrop(g, { night: 0, heat: kind == 'bugs' ? 1 : 0, sun: !jar_ }, ms, k); if (jar_) jar(g, k, ms); else { cy_ = cos(yaw); sy_ = sin(yaw); moss(g, k); tree(g, k, ms); } showBuds = false;
+  YO = 0; dim(0, 0, W, 14); center(4, dutch ? GUIDE_NL[title] : title, LIME); backArrow(() => { go(back_); play(T.T_BACK); });
+  const cols = int((W - 24) / 6), lines = rows.map(r => { let s = r[dutch ? 2 : 1]; const l = []; while (s) { const n = cutAt(s, cols); l.push(s.slice(0, n)); s = s.slice(n).trimStart(); } return l; }); let h = 4; const last = rows.length - 1; lines.forEach((l, i) => { if (i < last) h += l.length * 10 + 4; }); dim(0, 15, W, h); YO = EX; box(0, 172, W, 68 + BOT, PANEL); box(0, 171, W, 1, C(70, 100, 60)); YO = 0;   // the last line goes below the picture
+  let y = 19; rows.forEach((r, i) => { if (i == last) { YO = EX; y = 178 + int((30 - lines[i].length * 10) / 2); } icon(5, y, r[0]); lines[i].forEach((l, j) => text(20, y + j * 10, l, i % 2 ? INK : C(255, 226, 120))); y += lines[i].length * 10 + 4; });
+  YO = 0; if (kind == 'scale') scales(int(W / 2) - 25, h + 22, g, ms);
+  YO = EX; btn(4, 217, 34, 18, 'left', '<', () => { play(T.T_TICK); guidePage(-1); }, { text: '' }); btn(W - 38, 217, 34, 18, 'right', '>', () => { play(T.T_TICK); guidePage(1); }, { text: '' }); center(222, `${page + 1} / ${GUIDE.length}`, INK); YO = 0;
+}
+// The shelf: every finished tree is kept with its name and medal, and can go to battle. And the goals.
+const SHELF_MAX = 60, NAMES = ["Pip", "Mos", "Knoest", "Twig", "Bolle", "Spriet", "Kruin", "Fien", "Boris", "Saar", "Joep", "Lotte", "Guus", "Roos", "Bas", "Noor", "Teun", "Sien", "Droppie", "Kwast"], MEDAL = [[90, 100, 90], [206, 134, 74], [206, 216, 226], [255, 210, 60]];
+const U_SHADE = 1, U_CUT = 2, U_PORES = 4, U_TIPS = 8;   // what was used on a tree, for the goals
+let shelf = [], done = {}, shelfPage = 0, openId = 0, fighterAt = 0, sureGone = false, fresh_ = [], shelfFull = false;
+const cleanName = s => String(s).normalize('NFD').replace(/[^\x20-\x7e]/g, '').trim().slice(0, 10);
+function shelfOk(e) { return e && typeof e == 'object' && whole(e.id, 1, 4294967295) && typeof e.name == 'string' && whole(e.r10, 0, 100) && whole(e.pts, 0, 100) && Array.isArray(e.parts) && e.parts.length == 4 && packetOk(e.t); }
+function shelfLoad() { try { const l = JSON.parse(HW.get('shelf')); shelf = Array.isArray(l) ? l.filter(shelfOk) : []; } catch { shelf = []; } try { done = JSON.parse(HW.get('goals')) || {}; } catch { done = {}; } for (const e of shelf) beaten(e.t.species); for (const m of [1, 2]) { const t = read(m); if (t && t.won) beaten(t.species); } }
+const shelfSave = () => { if (!testing) HW.put('shelf', JSON.stringify(shelf)); }, treeOf = e => e.g || Object.defineProperty(e, 'g', { value: Object.assign(unpackTree(e.t), { roots: e.r10 / 10 }), configurable: true }).g;   // the drawable tree is not saved
+function shelve() {   // called when the tree wins, and again when it is saved later on: the shelf keeps its best day
+  if (!G.won || G.dead || lesson || G.off) return; if (!G.id) G.id = (dice32() | 1) >>> 0; const j = judge(G), was = shelf.find(e => e.id == G.id); if (was && was.pts >= j.total) return;
+  if (!was && shelf.length >= SHELF_MAX) { shelfFull = true; return; }
+  const e = { id: G.id, name: was ? was.name : NAMES.find(n => !shelf.some(q => q.name == n)) || 'Boom ' + (shelf.length + 1), pts: j.total, parts: [j.outline, j.balance, j.space, j.care].map(v => Math.round(v * 100)), days: int(G.day), mode: G.mode, r10: roots10(G), t: Object.assign(packTree(G), { soil: 70, water: 90 }) };
+  if (was) shelf[shelf.indexOf(was)] = e; else shelf.unshift(e); shelfSave();
+}
+
+// ---- goals: [name, English, Dutch, test]
+const GOALS_ = [
+  ["first", "Grow a bonsai", "Maak een bonsai", () => true], ["gold", "Win gold", "Win goud", (g, j) => medalOf(j.total) == 3],
+  ["lean", "A leaning tree", "Een scheve boom", (g, j) => j.lean > .3], ["even", "In perfect balance", "Precies in balans", (g, j) => j.balance >= .9],
+  ["low", "A branch down low", "Een tak bij de grond", (g, j) => j.low < .08], ["wide", "Perfect outline", "De mooiste vorm", (g, j) => j.outline >= .85],
+  ["sunny", "Win without shade", "Win zonder schaduw", g => g.mode && !(g.used & U_SHADE)], ["whole", "Win without cutting", "Win zonder knippen", g => !(g.used & U_CUT)],
+  ["open", "Win with pores open", "Win met poren open", g => !(g.used & U_PORES)], ["alone", "Win with tips off", "Win zonder tips", g => g.mode && !(g.used & U_TIPS)],
+  ["six", "All 6 kinds of trees", "Alle 6 soorten bomen", () => new Set(shelf.map(e => e.t.species)).size == 6], ["fight", "Win a tree battle", "Win een boomgevecht", null]
+];
+const goalName = q => q.tree ? F("New tree: %s", L_(SP[q.tree].name)) : q[dutch ? 2 : 1];
+// the first 2 trees are open from the start; beating tree 1, 2, 3 or 4 (on any level) opens tree 3, 4, 5 or 6, for good
+const isOpen = s => s < 2 || !!done['k' + (s - 2)];
+function beaten(s, tell) { if (done['k' + s]) return; done['k' + s] = 1; if (!testing) HW.put('goals', JSON.stringify(done)); if (tell && s < 4) fresh_.push({ tree: s + 2 }); }
+function goalDone(q) { if (done[q[0]] || testing) return; done[q[0]] = 1; HW.put('goals', JSON.stringify(done)); fresh_.push(q); }
+function checkGoals() { if (!G.won || G.dead || lesson) return; beaten(G.species, true); const j = judge(G); for (const q of GOALS_) if (q[3] && !done[q[0]] && q[3](G, j)) goalDone(q); }
+function finish() { fresh_ = []; shelfFull = false; shelve(); checkGoals(); }
+
+// ---- pictures
+function medal(x, y, m) { const c = MEDAL[m]; box(x + 1, y - 3, 2, 3, C(200, 60, 50)); box(x + 4, y - 3, 2, 3, C(60, 100, 200)); ell(x + 3, y + 3, 3.4, 3.4, c[0], c[1], c[2], .6); }
+const MARKS = [["Shape", [120, 210, 90]], ["Even", [84, 168, 255]], ["Space", [255, 206, 60]], ["Care", [255, 110, 120]]];
+function marks(y, parts, ms) { MARKS.forEach(([n, c], i) => gauge((i % 2 ? 70 : 3) + OX, y + (i >> 1) * 11, L_(n), parts[i] / 100, C(...c), false, ms)); }   // what the judge thinks
+function better(parts, g) { const i = parts.indexOf(min(...parts)); return parts[i] >= 90 ? "Perfect!" : i == 0 ? "Wide below, narrow on top" : i == 1 ? "Fill the empty side" : i == 2 ? "Give branches more room" : g.wood < 9 ? "a thicker trunk" : g.live() < 26 ? "more branches" : g.roots < 7 ? "more roots" : "more leaves"; }
+function head(t, back) { YO = 0; dim(0, 0, W, 14); center(4, t, LIME); backArrow(back); }
+function pager(y, n, at, set) { if (n < 2) return; btn(4, y, 34, 18, 'left', '<', () => { play(T.T_TICK); set((at + n - 1) % n); }, { text: '' }); btn(W - 38, y, 34, 18, 'right', '>', () => { play(T.T_TICK); set((at + 1) % n); }, { text: '' }); center(y + 5, `${at + 1} / ${n}`, INK); }
+function drawShelf(ms) {
+  YO = MID; backdrop(bg, { night: 0, heat: 0, sun: true }, ms, 1); YO = 0; for (let y = 14; y < H; y++) box(0, y, W, 1, y % 24 ? C(74, 52, 36) : C(56, 38, 26)); head(L_("Shelf"), () => { play(T.T_BACK); go(TITLE); });
+  const rows = max(1, int((H - 14 - 24 - BOT) / 92)), gap = int((H - 14 - 24 - BOT) / rows), per = rows * 2, n = max(1, Math.ceil(shelf.length / per)); shelfPage = min(shelfPage, n - 1);
+  for (let r = 0; r < rows; r++) {
+    const y = 14 + gap * (r + 1) - 18; box(0, y, W, 4, C(176, 126, 78)); box(0, y + 4, W, 2, C(96, 62, 38));
+    for (let c = 0; c < 2; c++) { const e = shelf[shelfPage * per + r * 2 + c], x = int(W * (c * 2 + 1) / 4); if (!e) continue; smallTree(treeOf(e), x, y - 17, .5, ms, ms * .0003 + c, 0); const w = e.name.length * 6 - 1, on = zone(x - int(W / 4), y - gap + 18, int(W / 2), gap, () => { openId = e.id; sureGone = false; play(T_TREE[e.t.species]); go(VIEW); }, 'tree' + (r * 2 + c)); medal(x - int((w + 11) / 2), y + 9, medalOf(e.pts)); text(x - int((w + 11) / 2) + 11, y + 8, e.name, on ? C(255, 255, 255) : INK); }
+  }
+  if (!shelf.length) { dim(0, 40, W, 40); center(46, L_("Still empty."), INK); center(58, L_("Finished trees"), SOFT); center(68, L_("come to stand here"), SOFT); }
+  YO = H - 240; pager(218 - BOT, n, shelfPage, v => shelfPage = v);
+}
+function drawView(ms) {
+  const e = shelf.find(q => q.id == openId); if (!e) { go(SHELF); return; } const g = treeOf(e);
+  YO = MID; backdrop(g, { night: 0, heat: 0, sun: true }, ms, 1); cy_ = cos(yaw); sy_ = sin(yaw); moss(g, 1); tree(g, 1, ms); head(e.name, () => { play(T.T_BACK); go(SHELF); });
+  dim(0, 15, W, 26); medal(5, 24, medalOf(e.pts)); text(17, 18, L_(SP[e.t.species].name) + ', ' + L_(MODES[e.mode]), INK); text(17, 29, F("%d points, day %d", e.pts, e.days), C(255, 226, 120));
+  YO = EX; box(0, 172, W, 68 + BOT, PANEL); box(0, 171, W, 1, C(70, 100, 60)); marks(175, e.parts, ms); const w = int(W / 2) - 5;
+  btn(4, 198, w, 19, 'pen', "Name", () => { play(T.T_OK); HW.ask(L_("Name of your tree"), e.name, s => { s = cleanName(s || ''); if (s) { e.name = s; shelfSave(); } }); }); btn(int(W / 2) + 1, 198, w, 19, 'heart', "Battle", () => { play(T.T_OK); battleOpen(e.id); });
+  btn(4, 219, w, 19, 'cut', sureGone ? "Sure?" : "Remove", () => { if (!sureGone) { sureGone = true; play(T.T_NO); return; } shelf = shelf.filter(q => q.id != e.id); shelfSave(); for (const m of [1, 2]) { const t = read(m); if (t && t.id == e.id) { t.off = true; if (!testing) HW.put(key(m), JSON.stringify(t)); } } play(T.T_SNIP); go(SHELF); }, { red: sureGone }); btn(int(W / 2) + 1, 219, w, 19, 'left', "Back", () => { play(T.T_BACK); go(SHELF); });
+}
+let goalPage = 0;
+function drawGoals(ms) {
+  YO = MID; backdrop(P, { night: 0, heat: 0, sun: true }, ms, 1); YO = 0; dim(0, 0, W, H); head(L_("Goals") + ` ${GOALS_.filter(q => done[q[0]]).length}/${GOALS_.length}`, () => { play(T.T_BACK); go(TITLE); });
+  const per = min(12, int((H - 14 - 26 - BOT) / 20)), n = Math.ceil(GOALS_.length / per); goalPage = min(goalPage, n - 1); GOALS_.slice(goalPage * per, goalPage * per + per).forEach((q, i) => { const y = 20 + i * 20, ok = done[q[0]]; box(4, y, W - 8, 17, ok ? C(30, 66, 28) : C(16, 26, 18)); frame(4, y, W - 8, 17, ok ? LIME : C(60, 78, 56)); if (ok) icon(8, y + 4, 'ok'); else frame(9, y + 5, 7, 7, SOFT); text(W < 155 ? 19 : 21, y + 5, goalName(q), ok ? INK : SOFT); });
+  YO = H - 240; pager(218 - BOT, n, goalPage, v => goalPage = v);
+}
+
+// ---- who fights: your growing trees and everything on the shelf
+function fighters() { const l = []; for (const m of [1, 2]) { const t = read(m); if (strength(t)) l.push({ id: t.id || 0, g: t, r10: roots10(t), name: L_(t.sp().name) }); } for (const e of shelf) if (!l.some(q => q.id == e.id)) l.push({ id: e.id, g: treeOf(e), r10: e.r10, name: e.name }); return l; }
+
+// ---- the phone itself: screen, buttons, sound, motion, saves. "Phone" is the small Android part (Main.java); without it this runs in any browser
+var HW = (() => {
+  const app = window.Phone || null, mem = {}; let ac = null, voice = null, bat = -1, real = false, acc = [0, 0, 1], turn = 0, jolt_ = 0, tilt = 0, rub = 0, rubJolt = 0, drag = 0, lastX = null, dir = 0;
+  if (!app && navigator.getBattery) navigator.getBattery().then(b => { const f = () => bat = Math.round(b.level * 100); f(); b.onlevelchange = f; }).catch(() => {});
+  if (!app) addEventListener('devicemotion', e => { const g = e.accelerationIncludingGravity, r = e.rotationRate; if (!g || g.x == null) return; real = true; acc = [g.x / 9.81, g.y / 9.81, g.z / 9.81]; if (r) turn = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0); });
+  const c = document.getElementById('c');
+  c.addEventListener('pointerdown', e => { lastX = e.clientX; dir = 0; try { c.setPointerCapture(e.pointerId); } catch {} });
+  c.addEventListener('pointermove', e => { if (lastX == null) return; const d = e.clientX - lastX; lastX = e.clientX; drag += d * .012; if (!real && !app) { rub = Math.min(700, rub + Math.abs(d) * 9); const s = Math.sign(d); if (Math.abs(d) > 4 && s != dir) { if (dir) rubJolt += .25; dir = s; } } });
+  for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => lastX = null);
+  return {
+    canAir: !!app, ms: () => performance.now(), seconds: () => Date.now() / 1000 - new Date().getTimezoneOffset() * 60,
+    get(k) { if (app) { const v = app.get(k); return v == null ? null : v; } try { return localStorage.getItem('tt_' + k); } catch { return k in mem ? mem[k] : null; } },
+    put(k, v) { v = v == null ? null : String(v); if (app) { app.put(k, v); return; } try { v == null ? localStorage.removeItem('tt_' + k) : localStorage.setItem('tt_' + k, v); } catch { mem[k] = v; if (v == null) delete mem[k]; } },
+    wakeSound() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state != 'running') ac.resume(); } catch {} },
+    play(t) {   // one beeper: a new tune stops the old one
+      this.wakeSound(); if (!ac) return; try { if (voice) voice.stop(); } catch {}
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; let at = ac.currentTime + .01; g.gain.setValueAtTime(0, at);
+      for (let i = 0; i < t.length && t[i + 1]; i += 2) { if (t[i]) { o.frequency.setValueAtTime(t[i], at); g.gain.setValueAtTime(.09, at); } else g.gain.setValueAtTime(0, at); at += t[i + 1] / 1000; }
+      g.gain.setValueAtTime(0, at); o.connect(g).connect(ac.destination); o.start(); o.stop(at + .02); voice = o;
+    },
+    buzz(n) { if (app) app.buzz(n); else try { navigator.vibrate && navigator.vibrate(n); } catch {} },
+    light(b) { c.style.filter = b == 2 ? '' : `brightness(${b ? .78 : .55})`; },
+    battery: () => app ? app.battery() : bat,
+    motion() {
+      if (app) { const m = app.motion().split(',').map(Number); real = m[0] == 1; acc = [m[1], m[2], m[3]]; turn = m[4]; }
+      const d = drag; drag = 0; rub *= .86; rubJolt *= .9;
+      if (!real) return { x: 0, gyro: rub, jolt: rubJolt, drag: d, held: lastX != null };
+      jolt_ = jolt_ * .85 + Math.abs(Math.hypot(...acc) - 1) * .15; tilt += (-acc[0] - tilt) * .15; return { x: tilt, gyro: turn, jolt: jolt_, drag: d, held: lastX != null };
+    },
+    air(on) { if (app) app.air(on); }, shout(m) { if (app) app.shout(JSON.stringify(m)); },
+    hear() { if (!app) return []; const s = app.hear(); if (!s) return []; return s.split('\n').map(q => { try { return JSON.parse(q); } catch { return null; } }).filter(Boolean); },
+    sleep() { if (app) app.sleep(); }, noTurn() { lastX = null; },
+    ask(title, now, then) { if (app) { window.answered = s => { window.answered = null; then(s); }; app.ask(title, now); } else then(prompt(title, now)); }
+  };
+})();
+(() => {
+  const $ = i => document.getElementById(i), c = $('c'), g = c.getContext('2d'), LUT = new Uint32Array(65536);
+  for (let i = 0; i < 65536; i++) LUT[i] = 0xFF000000 | ((i & 31) * 255 / 31 | 0) << 16 | ((i >> 5 & 63) * 255 / 63 | 0) << 8 | ((i >> 11) * 255 / 31 | 0);
+  let img, out, size = '', dot = 1;
+  function fitScreen() {   // whole dots, and enough of them to reach every side of the screen, also behind the camera
+    const r = devicePixelRatio || 1, cam = $('cam').offsetHeight; let k = Math.min(innerWidth * r / 135, (innerHeight - cam - 134) * r / 240); if (k >= 1) k = Math.floor(k);
+    const w = Math.min(240, Math.ceil(innerWidth * r / k)), up = Math.ceil(cam * r / k), more = Math.max(0, Math.ceil(innerHeight * r / k) - up - 240), all = [w, up, more].join();
+    if (all != size) { size = all; wide(w, up, more); c.width = W; c.height = H + UP; img = g.createImageData(W, H + UP); out = new Uint32Array(img.data.buffer); }
+    c.style.width = W * k / r + 'px'; c.style.height = (H + UP) * k / r + 'px'; dot = k / r;
+  }
+  addEventListener('resize', fitScreen); fitScreen(); if (window.ResizeObserver) new ResizeObserver(fitScreen).observe($('cam'));   // the phone tells the camera's size a moment later
+  // a finger that slides turns the tree and is no tap
+  let down = null; const spot = e => { const q = c.getBoundingClientRect(); return { x: (e.clientX - q.left) / q.width * W, y: (e.clientY - q.top) / dot - UP }; }, letGo = () => { down = finger = null; };
+  c.addEventListener('pointerdown', e => { if (!e.isPrimary) return; HW.wakeSound(); if (!HW.canAir && window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(() => {}); const p = spot(e); if (pullStart(p.x, p.y)) { HW.noTurn(); return; } finger = p; down = [p, e.clientX, e.clientY]; });
+  c.addEventListener('pointermove', e => { if (pull && e.isPrimary) { const p = spot(e); pullMove(p.x, p.y); } if (down && e.isPrimary && Math.hypot(e.clientX - down[1], e.clientY - down[2]) > 14) letGo(); });
+  c.addEventListener('pointerup', e => { if (pull && e.isPrimary) pullEnd(); if (down && e.isPrimary) { const p = down[0]; letGo(); tapped(p.x, p.y); } }); c.addEventListener('pointercancel', () => { letGo(); pull = null; }); c.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (scr == BATTLE) battleLeave(); } else { prev = millis(); lastInput = millis(); if (asleep) wake(); } });
+  window.backKey = backKey; begin(); let last = 0; window.frames_ = 0; window.cost_ = 0;
+  (function loop(t) { requestAnimationFrame(loop); if (t - last < 30) return; last = t; const t0 = performance.now(); tickGame(); if (asleep) center(int(H / 2), L_("Tap: wake up"), SOFT); for (let i = 0; i < fb.length; i++) out[i] = LUT[fb[i]]; g.putImageData(img, 0, 0); $('led').className = alarm() ? 'on' : ''; frames_++; cost_ += performance.now() - t0; })(0);
+})();
+
+</script></body></html>

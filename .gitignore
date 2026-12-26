@@ -1,0 +1,8 @@
+Phone/android/out/
+Phone/build_core.js
+*.log
+.DS_Store
+Thumbs.db
+cover.jpg
+tutorial.jpg
+itch-cover.png
