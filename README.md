@@ -1,6 +1,6 @@
 # 🌳 Tiny Tree
 
-![Tiny Tree](Title.jpg)
+![Tiny Tree on the phone](docs/cover.png)
 
 Grow a seed into a bonsai. On your **phone**, or on a tiny **M5StickC Plus**.
 The stick also has eight small games for kids from 6 to 16.
