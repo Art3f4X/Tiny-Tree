@@ -7,8 +7,6 @@ The stick also has eight small games for kids from 6 to 16.
 
 **[🇳🇱 Handleiding](docs/HANDLEIDING.md)** · **[🇬🇧 Manual](docs/MANUAL.md)**
 
-![Tree](docs/manual/play.png)
-
 ## 📱 Phone
 
 <a href="https://art3f4x.github.io/Tiny-Tree/Phone/TinyTree.apk"><img src="docs/install.png" width="420" alt="Install Tiny Tree on Android"></a>
